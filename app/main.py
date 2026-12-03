@@ -1,6 +1,6 @@
 from fastapi import FastAPI, Depends, HTTPException
-from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
+from pydantic import BaseModel, Field, field_validator
 
 from app.database import engine, SessionLocal, Base
 from app.models import Question
@@ -26,8 +26,19 @@ def get_db():
 
 
 class QuestionRequest(BaseModel):
-    question: str
+    question: str = Field(
+        min_length=3,
+        max_length=300,
+        description="Enter your electronics question"
+    )
 
+    @field_validator("question")
+    @classmethod
+    def validate_question(cls, value):
+        if not value.strip():
+            raise ValueError("Question cannot be empty")
+        return value.strip()
+    
 
 class TroubleshootRequest(BaseModel):
     problem: str = Field(
