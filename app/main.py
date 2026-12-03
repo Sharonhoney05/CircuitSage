@@ -4,6 +4,14 @@ from sqlalchemy.orm import Session
 from sqlalchemy.exc import SQLAlchemyError
 from pydantic import BaseModel, Field, field_validator
 from datetime import datetime
+import logging
+# Configure application logging
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+)
+
+logger = logging.getLogger("CircuitSage")
 
 from app.database import engine, SessionLocal, Base
 from app.models import Question
@@ -19,7 +27,7 @@ app = FastAPI(
     description="AI-powered Electronics Circuit Assistant",
     version="1.0.0"
 )
-
+logger.info("CircuitSage application initialized successfully")
 
 # Database connection
 def get_db():
@@ -119,6 +127,7 @@ def health_check():
 
 # Ask Question Endpoint
 
+
 @app.post("/ask", response_model=AskResponse)
 def ask_question(
     request: QuestionRequest,
@@ -138,12 +147,16 @@ def ask_question(
             detail="Unable to save your question. Please try again."
         )
 
+    logger.info(
+        "Question saved successfully with ID: %s",
+        new_question.id
+    )
+
     return {
         "id": new_question.id,
         "received_question": new_question.question,
         "message": "Question saved successfully!"
     }
-
 
 # Get All Questions Endpoint
 
@@ -187,12 +200,22 @@ def delete_question(
         db.delete(question)
         db.commit()
 
-    except SQLAlchemyError:
+    except SQLAlchemyError as error:
+        logger.error(
+            "Database error while deleting question %s: %s",
+            question_id,
+            error
+        )
         db.rollback()
         raise HTTPException(
             status_code=500,
             detail="Unable to delete the question. Please try again."
         )
+
+    logger.info(
+        "Question deleted successfully with ID: %s",
+        question_id
+    )
 
     return {
         "message": "Question deleted successfully!",
@@ -201,6 +224,8 @@ def delete_question(
 
 
 # Update Question Endpoint
+
+
 
 @app.put(
     "/questions/{question_id}",
@@ -227,12 +252,22 @@ def update_question(
         db.commit()
         db.refresh(question)
 
-    except SQLAlchemyError:
+    except SQLAlchemyError as error:
+        logger.error(
+            "Database error while updating question %s: %s",
+            question_id,
+            error
+        )
         db.rollback()
         raise HTTPException(
             status_code=500,
             detail="Unable to update the question. Please try again."
         )
+
+    logger.info(
+        "Question updated successfully with ID: %s",
+        question.id
+    )
 
     return {
         "message": "Question updated successfully!",
