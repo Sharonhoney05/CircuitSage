@@ -1,6 +1,7 @@
 
 from fastapi import FastAPI, Depends, HTTPException
 from sqlalchemy.orm import Session
+from sqlalchemy.exc import SQLAlchemyError
 from pydantic import BaseModel, Field, field_validator
 from datetime import datetime
 
@@ -123,11 +124,19 @@ def ask_question(
     request: QuestionRequest,
     db: Session = Depends(get_db)
 ):
-    new_question = Question(question=request.question)
+    try:
+        new_question = Question(question=request.question)
 
-    db.add(new_question)
-    db.commit()
-    db.refresh(new_question)
+        db.add(new_question)
+        db.commit()
+        db.refresh(new_question)
+
+    except SQLAlchemyError:
+        db.rollback()
+        raise HTTPException(
+            status_code=500,
+            detail="Unable to save your question. Please try again."
+        )
 
     return {
         "id": new_question.id,
@@ -174,8 +183,16 @@ def delete_question(
             detail="Question not found"
         )
 
-    db.delete(question)
-    db.commit()
+    try:
+        db.delete(question)
+        db.commit()
+
+    except SQLAlchemyError:
+        db.rollback()
+        raise HTTPException(
+            status_code=500,
+            detail="Unable to delete the question. Please try again."
+        )
 
     return {
         "message": "Question deleted successfully!",
@@ -204,10 +221,18 @@ def update_question(
             detail="Question not found"
         )
 
-    question.question = request.question
+    try:
+        question.question = request.question
 
-    db.commit()
-    db.refresh(question)
+        db.commit()
+        db.refresh(question)
+
+    except SQLAlchemyError:
+        db.rollback()
+        raise HTTPException(
+            status_code=500,
+            detail="Unable to update the question. Please try again."
+        )
 
     return {
         "message": "Question updated successfully!",
