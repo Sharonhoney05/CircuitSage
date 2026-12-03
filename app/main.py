@@ -1,13 +1,17 @@
+
 from fastapi import FastAPI, Depends, HTTPException
 from sqlalchemy.orm import Session
 from pydantic import BaseModel, Field, field_validator
+from datetime import datetime
 
 from app.database import engine, SessionLocal, Base
 from app.models import Question
 from app.troubleshooting import troubleshoot_circuit
 
+
 # Create database tables
 Base.metadata.create_all(bind=engine)
+
 
 app = FastAPI(
     title="CircuitSage",
@@ -25,6 +29,8 @@ def get_db():
         db.close()
 
 
+# Request Models
+
 class QuestionRequest(BaseModel):
     question: str = Field(
         min_length=3,
@@ -38,7 +44,7 @@ class QuestionRequest(BaseModel):
         if not value.strip():
             raise ValueError("Question cannot be empty")
         return value.strip()
-    
+
 
 class TroubleshootRequest(BaseModel):
     problem: str = Field(
@@ -46,8 +52,52 @@ class TroubleshootRequest(BaseModel):
         max_length=100,
         description="Enter an electronics problem"
     )
-    
-@app.get("/")
+
+
+# Response Models
+
+class HomeResponse(BaseModel):
+    message: str
+    status: str
+
+
+class HealthResponse(BaseModel):
+    project: str
+    status: str
+    message: str
+
+
+class AskResponse(BaseModel):
+    id: int
+    received_question: str
+    message: str
+
+
+class QuestionResponse(BaseModel):
+    id: int
+    question: str
+    created_at: datetime
+
+
+class DeleteQuestionResponse(BaseModel):
+    message: str
+    deleted_id: int
+
+
+class UpdateQuestionResponse(BaseModel):
+    message: str
+    id: int
+    updated_question: str
+
+
+class TroubleshootResponse(BaseModel):
+    problem: str
+    analysis: dict
+
+
+# Home Endpoint
+
+@app.get("/", response_model=HomeResponse)
 def home():
     return {
         "message": "Welcome to CircuitSage!",
@@ -55,7 +105,9 @@ def home():
     }
 
 
-@app.get("/health")
+# Health Check Endpoint
+
+@app.get("/health", response_model=HealthResponse)
 def health_check():
     return {
         "project": "CircuitSage",
@@ -64,7 +116,9 @@ def health_check():
     }
 
 
-@app.post("/ask")
+# Ask Question Endpoint
+
+@app.post("/ask", response_model=AskResponse)
 def ask_question(
     request: QuestionRequest,
     db: Session = Depends(get_db)
@@ -81,7 +135,10 @@ def ask_question(
         "message": "Question saved successfully!"
     }
 
-@app.get("/questions")
+
+# Get All Questions Endpoint
+
+@app.get("/questions", response_model=list[QuestionResponse])
 def get_questions(db: Session = Depends(get_db)):
     questions = db.query(Question).order_by(
         Question.id.desc()
@@ -97,7 +154,12 @@ def get_questions(db: Session = Depends(get_db)):
     ]
 
 
-@app.delete("/questions/{question_id}")
+# Delete Question Endpoint
+
+@app.delete(
+    "/questions/{question_id}",
+    response_model=DeleteQuestionResponse
+)
 def delete_question(
     question_id: int,
     db: Session = Depends(get_db)
@@ -121,7 +183,12 @@ def delete_question(
     }
 
 
-@app.put("/questions/{question_id}")
+# Update Question Endpoint
+
+@app.put(
+    "/questions/{question_id}",
+    response_model=UpdateQuestionResponse
+)
 def update_question(
     question_id: int,
     request: QuestionRequest,
@@ -139,7 +206,6 @@ def update_question(
 
     question.question = request.question
 
-
     db.commit()
     db.refresh(question)
 
@@ -149,7 +215,10 @@ def update_question(
         "updated_question": question.question
     }
 
-@app.post("/troubleshoot")
+
+# Circuit Troubleshooting Endpoint
+
+@app.post("/troubleshoot", response_model=TroubleshootResponse)
 def troubleshoot(request: TroubleshootRequest):
 
     result = troubleshoot_circuit(request.problem)
@@ -163,4 +232,4 @@ def troubleshoot(request: TroubleshootRequest):
     return {
         "problem": request.problem,
         "analysis": result
-    }  
+    }
