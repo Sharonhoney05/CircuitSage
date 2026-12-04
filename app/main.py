@@ -1,10 +1,21 @@
+
 from fastapi import FastAPI, Depends, HTTPException, Query
+from fastapi.staticfiles import StaticFiles
+from fastapi.responses import FileResponse
+from pathlib import Path
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import SQLAlchemyError
 from pydantic import BaseModel, Field, field_validator
 from datetime import datetime
 import logging
-# Configure application logging
+
+from app.database import engine, SessionLocal, Base
+from app.models import Question
+from app.troubleshooting import troubleshoot_circuit
+
+
+# ---------- Logging Configuration ----------
+
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s - %(name)s - %(levelname)s - %(message)s"
@@ -12,32 +23,43 @@ logging.basicConfig(
 
 logger = logging.getLogger("CircuitSage")
 
-from app.database import engine, SessionLocal, Base
-from app.models import Question
-from app.troubleshooting import troubleshoot_circuit
 
+# ---------- Database Initialization ----------
 
-# Create database tables
 Base.metadata.create_all(bind=engine)
 
+
+# ---------- FastAPI Application ----------
 
 app = FastAPI(
     title="CircuitSage",
     description="AI-powered Electronics Circuit Assistant",
     version="1.0.0"
 )
+
+STATIC_DIR = Path(__file__).parent / "static"
+
+app.mount(
+    "/static",
+    StaticFiles(directory=STATIC_DIR),
+    name="static"
+)
+
 logger.info("CircuitSage application initialized successfully")
 
-# Database connection
+
+# ---------- Database Dependency ----------
+
 def get_db():
     db = SessionLocal()
+
     try:
         yield db
     finally:
         db.close()
 
 
-# Request Models
+# ---------- Request Models ----------
 
 class QuestionRequest(BaseModel):
     question: str = Field(
@@ -51,6 +73,7 @@ class QuestionRequest(BaseModel):
     def validate_question(cls, value):
         if not value.strip():
             raise ValueError("Question cannot be empty")
+
         return value.strip()
 
 
@@ -62,7 +85,7 @@ class TroubleshootRequest(BaseModel):
     )
 
 
-# Response Models
+# ---------- Response Models ----------
 
 class HomeResponse(BaseModel):
     message: str
@@ -103,7 +126,7 @@ class TroubleshootResponse(BaseModel):
     analysis: dict
 
 
-# Home Endpoint
+# ---------- Home Endpoint ----------
 
 @app.get("/", response_model=HomeResponse)
 def home():
@@ -113,7 +136,14 @@ def home():
     }
 
 
-# Health Check Endpoint
+# ---------- Dashboard Endpoint ----------
+
+@app.get("/dashboard", include_in_schema=False)
+def dashboard():
+    return FileResponse(STATIC_DIR / "index.html")
+
+
+# ---------- Health Check Endpoint ----------
 
 @app.get("/health", response_model=HealthResponse)
 def health_check():
@@ -124,8 +154,7 @@ def health_check():
     }
 
 
-# Ask Question Endpoint
-
+# ---------- Ask Question Endpoint ----------
 
 @app.post("/ask", response_model=AskResponse)
 def ask_question(
@@ -139,8 +168,10 @@ def ask_question(
         db.commit()
         db.refresh(new_question)
 
-    except SQLAlchemyError:
+    except SQLAlchemyError as error:
+        logger.error("Database error while saving question: %s", error)
         db.rollback()
+
         raise HTTPException(
             status_code=500,
             detail="Unable to save your question. Please try again."
@@ -157,15 +188,16 @@ def ask_question(
         "message": "Question saved successfully!"
     }
 
-# Get All Questions Endpoint with Search and Pagination
+
+# ---------- Get Questions with Search and Pagination ----------
 
 @app.get("/questions", response_model=list[QuestionResponse])
 def get_questions(
     search: str | None = Query(
-    default=None,
-    min_length=1,
-    max_length=300,
-    description="Search questions using keywords"
+        default=None,
+        min_length=1,
+        max_length=300,
+        description="Search questions using keywords"
     ),
     limit: int = Query(
         default=10,
@@ -182,7 +214,6 @@ def get_questions(
 ):
     query = db.query(Question)
 
-    # Search questions if a keyword is provided
     if search is not None:
         search = search.strip()
 
@@ -195,7 +226,7 @@ def get_questions(
         query = query.filter(
             Question.question.ilike(f"%{search}%")
         )
-    # Sort newest questions first
+
     questions = query.order_by(
         Question.id.desc()
     ).offset(skip).limit(limit).all()
@@ -210,7 +241,7 @@ def get_questions(
     ]
 
 
-# Delete Question Endpoint
+# ---------- Delete Question Endpoint ----------
 
 @app.delete(
     "/questions/{question_id}",
@@ -241,6 +272,7 @@ def delete_question(
             error
         )
         db.rollback()
+
         raise HTTPException(
             status_code=500,
             detail="Unable to delete the question. Please try again."
@@ -257,9 +289,7 @@ def delete_question(
     }
 
 
-# Update Question Endpoint
-
-
+# ---------- Update Question Endpoint ----------
 
 @app.put(
     "/questions/{question_id}",
@@ -293,6 +323,7 @@ def update_question(
             error
         )
         db.rollback()
+
         raise HTTPException(
             status_code=500,
             detail="Unable to update the question. Please try again."
@@ -310,7 +341,7 @@ def update_question(
     }
 
 
-# Circuit Troubleshooting Endpoint
+# ---------- Circuit Troubleshooting Endpoint ----------
 
 @app.post("/troubleshoot", response_model=TroubleshootResponse)
 def troubleshoot(request: TroubleshootRequest):
