@@ -1,5 +1,4 @@
-
-from fastapi import FastAPI, Depends, HTTPException
+from fastapi import FastAPI, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import SQLAlchemyError
 from pydantic import BaseModel, Field, field_validator
@@ -158,13 +157,48 @@ def ask_question(
         "message": "Question saved successfully!"
     }
 
-# Get All Questions Endpoint
+# Get All Questions Endpoint with Search and Pagination
 
 @app.get("/questions", response_model=list[QuestionResponse])
-def get_questions(db: Session = Depends(get_db)):
-    questions = db.query(Question).order_by(
+def get_questions(
+    search: str | None = Query(
+    default=None,
+    min_length=1,
+    max_length=300,
+    description="Search questions using keywords"
+    ),
+    limit: int = Query(
+        default=10,
+        ge=1,
+        le=100,
+        description="Maximum number of questions to return"
+    ),
+    skip: int = Query(
+        default=0,
+        ge=0,
+        description="Number of questions to skip"
+    ),
+    db: Session = Depends(get_db)
+):
+    query = db.query(Question)
+
+    # Search questions if a keyword is provided
+    if search is not None:
+        search = search.strip()
+
+        if not search:
+            raise HTTPException(
+                status_code=422,
+                detail="Search keyword cannot be empty"
+            )
+
+        query = query.filter(
+            Question.question.ilike(f"%{search}%")
+        )
+    # Sort newest questions first
+    questions = query.order_by(
         Question.id.desc()
-    ).all()
+    ).offset(skip).limit(limit).all()
 
     return [
         {

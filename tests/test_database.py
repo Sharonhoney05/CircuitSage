@@ -138,3 +138,67 @@ def test_delete_missing_question(client):
     response = client.delete("/questions/999")
 
     assert response.status_code == 404
+
+# Test searching questions by keyword
+def test_search_questions(client):
+
+    client.post(
+        "/ask",
+        json={"question": "What is a resistor?"}
+    )
+
+    client.post(
+        "/ask",
+        json={"question": "What is a capacitor?"}
+    )
+
+    response = client.get("/questions?search=resistor")
+
+    assert response.status_code == 200
+    assert len(response.json()) == 1
+    assert "resistor" in response.json()[0]["question"].lower()
+
+
+# Test limiting the number of questions
+def test_limit_questions(client):
+
+    for i in range(5):
+        client.post(
+            "/ask",
+            json={"question": f"What is component number {i}?"}
+        )
+
+    response = client.get("/questions?limit=2")
+
+    assert response.status_code == 200
+    assert len(response.json()) == 2
+
+
+# Test pagination using skip
+def test_skip_questions(client):
+
+    for i in range(5):
+        client.post(
+            "/ask",
+            json={"question": f"What is component number {i}?"}
+        )
+
+    response = client.get("/questions?limit=2&skip=2")
+
+    assert response.status_code == 200
+    assert len(response.json()) == 2
+
+
+# Test invalid pagination parameters
+def test_invalid_limit(client):
+
+    response = client.get("/questions?limit=0")
+
+    assert response.status_code == 422
+# Test rejecting whitespace-only search
+def test_search_whitespace_only(client):
+
+    response = client.get("/questions?search=%20%20%20")
+
+    assert response.status_code == 422
+    assert response.json()["detail"] == "Search keyword cannot be empty"
