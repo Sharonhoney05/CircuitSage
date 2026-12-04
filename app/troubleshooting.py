@@ -1,16 +1,23 @@
-
 def troubleshoot_circuit(problem):
+
+    # ---------- Normalize User Input ----------
+
+    normalized_problem = " ".join(
+        problem.lower().strip().split()
+    )
+
+    # ---------- Troubleshooting Database ----------
 
     solutions = {
 
-        "LED not glowing": {
-            "possible_causes": [
+        "led not glowing": {
+            "causes": [
                 "Incorrect LED polarity",
                 "Loose wire connection",
                 "Insufficient power supply",
                 "Damaged LED"
             ],
-            "suggestions": [
+            "solutions": [
                 "Check the positive and negative terminals.",
                 "Verify all wire connections.",
                 "Check the power supply voltage.",
@@ -19,13 +26,13 @@ def troubleshoot_circuit(problem):
             "safety_warning": "Disconnect the power supply before inspecting wiring."
         },
 
-        "LED glowing dimly": {
-            "possible_causes": [
+        "led glowing dimly": {
+            "causes": [
                 "High resistance",
                 "Low supply voltage",
                 "Poor electrical connection"
             ],
-            "suggestions": [
+            "solutions": [
                 "Check whether the resistor value is too high.",
                 "Verify the supply voltage.",
                 "Inspect all circuit connections."
@@ -33,13 +40,13 @@ def troubleshoot_circuit(problem):
             "safety_warning": "Switch off the power before changing circuit connections."
         },
 
-        "Circuit overheating": {
-            "possible_causes": [
+        "circuit overheating": {
+            "causes": [
                 "Excessive current",
                 "Short circuit",
                 "Incorrect component rating"
             ],
-            "suggestions": [
+            "solutions": [
                 "Check the current flowing through the circuit.",
                 "Inspect for short circuits.",
                 "Verify component ratings."
@@ -47,13 +54,13 @@ def troubleshoot_circuit(problem):
             "safety_warning": "Disconnect power immediately and allow components to cool before inspection."
         },
 
-        "LED flickering": {
-            "possible_causes": [
+        "led flickering": {
+            "causes": [
                 "Unstable power supply",
                 "Loose connections",
                 "Damaged LED"
             ],
-            "suggestions": [
+            "solutions": [
                 "Check the stability of the power supply.",
                 "Inspect all circuit connections.",
                 "Test the LED for damage."
@@ -61,13 +68,13 @@ def troubleshoot_circuit(problem):
             "safety_warning": "Disconnect power before inspecting electrical connections."
         },
 
-        "Circuit not powering ON": {
-            "possible_causes": [
+        "circuit not powering on": {
+            "causes": [
                 "Disconnected power supply",
                 "Loose wiring",
                 "Incorrect connections"
             ],
-            "suggestions": [
+            "solutions": [
                 "Verify the power supply connection.",
                 "Inspect the wiring.",
                 "Check the circuit connections."
@@ -75,13 +82,13 @@ def troubleshoot_circuit(problem):
             "safety_warning": "Switch off the supply before checking wiring."
         },
 
-        "Short circuit": {
-            "possible_causes": [
+        "short circuit": {
+            "causes": [
                 "Direct connection between power and ground",
                 "Damaged insulation",
                 "Incorrect wiring"
             ],
-            "suggestions": [
+            "solutions": [
                 "Disconnect the power before inspection.",
                 "Check for unintended connections.",
                 "Inspect wires for damaged insulation."
@@ -89,30 +96,85 @@ def troubleshoot_circuit(problem):
             "safety_warning": "Disconnect the power immediately. Do not touch exposed wires."
         },
 
-        "Resistor overheating": {
-            "possible_causes": [
+        "resistor overheating": {
+            "causes": [
                 "Excessive current",
                 "Incorrect resistor rating",
                 "Excessive supply voltage"
             ],
-            "suggestions": [
+            "solutions": [
                 "Calculate the current through the resistor.",
                 "Check the resistor's power rating.",
                 "Verify the supply voltage."
             ],
             "safety_warning": "Disconnect power and allow the resistor to cool before inspection."
+        },
+
+        "motor not rotating": {
+            "causes": [
+                "Insufficient power supply",
+                "Loose motor connections",
+                "Damaged motor winding",
+                "Excessive mechanical load",
+                "Faulty motor driver"
+            ],
+            "solutions": [
+                "Verify that the motor receives the required supply voltage.",
+                "Inspect the motor wiring and connections.",
+                "Check the motor winding for damage.",
+                "Check whether the motor shaft is mechanically blocked.",
+                "Inspect the motor driver circuit."
+            ],
+            "safety_warning": "Disconnect the power supply before inspecting motor wiring or mechanical components."
         }
     }
 
-    result = solutions.get(problem)
+    # ---------- Match User Problem ----------
 
-    if result is None:
-        return "Problem not found. Please select a supported problem."
+    aliases = {
+        "led not glowing": "led not glowing",
+        "led is not glowing": "led not glowing",
+        "led not working": "led not glowing",
+
+        "led glowing dimly": "led glowing dimly",
+        "led dim": "led glowing dimly",
+
+        "circuit overheating": "circuit overheating",
+        "circuit is overheating": "circuit overheating",
+
+        "led flickering": "led flickering",
+        "led is flickering": "led flickering",
+
+        "circuit not powering on": "circuit not powering on",
+        "circuit not turning on": "circuit not powering on",
+        "circuit not working": "circuit not powering on",
+
+        "short circuit": "short circuit",
+        "there is a short circuit": "short circuit",
+
+        "resistor overheating": "resistor overheating",
+
+        "motor not rotating": "motor not rotating",
+        "motor is not rotating": "motor not rotating",
+        "motor not running": "motor not rotating",
+        "motor is not running": "motor not rotating",
+        "motor not working": "motor not rotating"
+    }
+
+    matched_problem = aliases.get(normalized_problem)
+
+    if matched_problem is None:
+        return (
+            "Problem not found. Please select a supported problem."
+        )
+
+    result = solutions[matched_problem]
+
+    # ---------- Return Structured Analysis ----------
 
     return {
-        "problem": problem,
         "status": "Analysis completed",
-        "possible_causes": result["possible_causes"],
-        "recommended_solutions": result["suggestions"],
+        "causes": result["causes"],
+        "solutions": result["solutions"],
         "safety_warning": result["safety_warning"]
     }

@@ -1,21 +1,32 @@
 
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="CircuitSage - Your AI-powered Electronics Circuit Assistant">
+
+    <meta
+        name="description"
+        content="CircuitSage - Your AI-powered Electronics Circuit Assistant"
+    >
+
     <title>CircuitSage | Electronics Assistant</title>
 
     <link rel="stylesheet" href="/static/style.css">
 </head>
+
 <body>
 
     <div class="app-container">
 
+        <!-- ---------- Navigation Bar ---------- -->
+
         <header class="navbar">
+
             <div class="brand">
                 <div class="brand-icon">⚡</div>
+
                 <div>
                     <h1>CircuitSage</h1>
                     <p>Electronics Circuit Assistant</p>
@@ -26,29 +37,61 @@
                 <span class="status-dot"></span>
                 System Ready
             </div>
+
         </header>
+
+
+        <!-- ---------- Main Content ---------- -->
 
         <main class="main-content">
 
+            <!-- ---------- Hero Section ---------- -->
+
             <section class="hero">
-                <span class="eyebrow">YOUR ELECTRONICS COMPANION</span>
-                <h2>Understand circuits.<br><span>Solve problems.</span></h2>
-                <p>Ask electronics questions and get help troubleshooting your circuits.</p>
+
+                <span class="eyebrow">
+                    YOUR ELECTRONICS COMPANION
+                </span>
+
+                <h2>
+                    Understand circuits.<br>
+                    <span>Solve problems.</span>
+                </h2>
+
+                <p>
+                    Ask electronics questions and get help
+                    troubleshooting your circuits.
+                </p>
+
             </section>
+
+
+            <!-- ---------- Workspace ---------- -->
 
             <section class="workspace">
 
+                <!-- ---------- Ask Question Panel ---------- -->
+
                 <div class="panel question-panel">
+
                     <div class="panel-heading">
+
                         <div>
                             <h3>Ask CircuitSage</h3>
                             <p>What would you like to know?</p>
                         </div>
+
                         <span class="panel-icon">✦</span>
+
                     </div>
 
+
                     <form id="question-form">
-                        <label for="question-input">Your question</label>
+
+                        <label for="question-input">
+                            Your question
+                        </label>
+
                         <textarea
                             id="question-input"
                             placeholder="Example: Why is my LED not glowing?"
@@ -57,81 +100,159 @@
                             required
                         ></textarea>
 
+
                         <div class="input-footer">
-                            <span>Maximum 300 characters</span>
+
+                            <span>
+                                Maximum 300 characters
+                            </span>
+
                             <button type="submit" id="ask-button">
                                 Ask Question <span>→</span>
                             </button>
+
                         </div>
+
                     </form>
 
-                    <div id="answer-result" class="result hidden"></div>
+
+                    <div
+                        id="answer-result"
+                        class="result hidden"
+                    ></div>
+
                 </div>
 
+
+                <!-- ---------- Troubleshooting Panel ---------- -->
+
                 <div class="panel troubleshoot-panel">
+
                     <div class="panel-heading">
+
                         <div>
                             <h3>Circuit Troubleshooter</h3>
                             <p>Let's diagnose your circuit.</p>
                         </div>
+
                         <span class="panel-icon">⌁</span>
+
                     </div>
 
+
                     <form id="troubleshoot-form">
-                        <label for="problem-input">Describe the problem</label>
+
+                        <label for="troubleshoot-input">
+                            Describe the problem
+                        </label>
+
                         <textarea
-                            id="problem-input"
+                            id="troubleshoot-input"
                             placeholder="Example: LED not glowing"
                             minlength="3"
                             maxlength="100"
                             required
                         ></textarea>
 
-                        <button type="submit" class="secondary-button" id="troubleshoot-button">
+
+                        <button
+                            type="submit"
+                            class="secondary-button"
+                            id="troubleshoot-button"
+                        >
                             Troubleshoot <span>→</span>
                         </button>
+
                     </form>
 
-                    <div id="troubleshoot-result" class="result hidden"></div>
+
+                    <div
+                        id="troubleshoot-result"
+                        class="result hidden"
+                    ></div>
+
                 </div>
 
             </section>
 
+
+            <!-- ---------- Question History ---------- -->
+
             <section class="history-section">
+
                 <div class="section-heading">
+
                     <div>
                         <h3>Recent Questions</h3>
                         <p>Your previously submitted questions</p>
                     </div>
-                    <button id="refresh-button" class="refresh-button">↻ Refresh</button>
+
+                    <button
+                        id="refresh-button"
+                        class="refresh-button"
+                    >
+                        ↻ Refresh
+                    </button>
+
                 </div>
 
+
+                <!-- ---------- Search Questions ---------- -->
+
                 <div class="search-container">
+
                     <input
                         type="text"
                         id="question-search"
                         placeholder="Search your questions..."
                         autocomplete="off"
-                    />
-                    <button type="button" id="clear-search">
+                    >
+
+                    <button
+                        type="button"
+                        id="clear-search"
+                    >
                         Clear
                     </button>
+
                 </div>
 
 
-                <div id="question-history" class="history-list">
-                    <p class="empty-message">Your question history will appear here.</p>
+                <!-- ---------- Question History List ---------- -->
+
+                <div
+                    id="question-history"
+                    class="history-list"
+                >
+
+                    <p class="empty-message">
+                        Your question history will appear here.
+                    </p>
+
                 </div>
+
             </section>
 
         </main>
 
+
+        <!-- ---------- Footer ---------- -->
+
         <footer>
-            <p>Built with curiosity and ⚡ by CircuitSage</p>
+
+            <p>
+                Built with curiosity and ⚡ by CircuitSage
+            </p>
+
         </footer>
 
     </div>
 
+
+    <!-- ---------- JavaScript ---------- -->
+
     <script src="/static/script.js"></script>
+
 </body>
+
 </html>
