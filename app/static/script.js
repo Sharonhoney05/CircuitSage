@@ -90,35 +90,49 @@ questionForm.addEventListener("submit", async (event) => {
 
 // ---------- Troubleshooting Report ----------
 
+
 function renderTroubleshootingReport(data) {
     troubleshootResult.innerHTML = "";
     troubleshootResult.hidden = false;
 
     const analysis = data.analysis;
 
+    // Report heading
     const heading = document.createElement("h3");
     heading.textContent = "Troubleshooting Report";
+    heading.className = "report-title";
     troubleshootResult.appendChild(heading);
+
+    // Problem description
+    const problemCard = document.createElement("div");
+    problemCard.className = "report-problem";
 
     const problem = document.createElement("p");
     problem.textContent = `Problem: ${data.problem}`;
-    troubleshootResult.appendChild(problem);
 
+    problemCard.appendChild(problem);
+    troubleshootResult.appendChild(problemCard);
+
+    // Handle text-based analysis
     if (typeof analysis === "string") {
         const message = document.createElement("p");
+        message.className = "report-message";
         message.textContent = analysis;
         troubleshootResult.appendChild(message);
         return;
     }
 
-    function addSection(title, items) {
-        if (!items || !Array.isArray(items)) {
+    // Create report sections
+    function addSection(title, items, className) {
+        if (!Array.isArray(items) || items.length === 0) {
             return;
         }
 
+        const section = document.createElement("div");
+        section.className = `report-section ${className}`;
+
         const sectionHeading = document.createElement("h4");
         sectionHeading.textContent = title;
-        troubleshootResult.appendChild(sectionHeading);
 
         const list = document.createElement("ul");
 
@@ -128,19 +142,42 @@ function renderTroubleshootingReport(data) {
             list.appendChild(listItem);
         });
 
-        troubleshootResult.appendChild(list);
+        section.appendChild(sectionHeading);
+        section.appendChild(list);
+
+        troubleshootResult.appendChild(section);
     }
 
-    addSection("Possible Causes", analysis.causes);
-    addSection("Suggested Solutions", analysis.solutions);
+    addSection(
+        "Possible Causes",
+        analysis.causes,
+        "causes-section"
+    );
 
+    addSection(
+        "Suggested Solutions",
+        analysis.solutions,
+        "solutions-section"
+    );
+
+    // Safety warning
     if (analysis.safety_warning) {
-        const warning = document.createElement("p");
+        const warning = document.createElement("div");
         warning.className = "safety-warning";
-        warning.textContent = `Safety Warning: ${analysis.safety_warning}`;
+
+        const warningTitle = document.createElement("h4");
+        warningTitle.textContent = "Safety Warning";
+
+        const warningText = document.createElement("p");
+        warningText.textContent = analysis.safety_warning;
+
+        warning.appendChild(warningTitle);
+        warning.appendChild(warningText);
+
         troubleshootResult.appendChild(warning);
     }
 }
+
 
 
 // ---------- Troubleshoot Circuit ----------

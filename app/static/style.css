@@ -182,31 +182,98 @@ button:disabled {
 
 /* ---------- Troubleshooting Report ---------- */
 
-#troubleshoot-result h3 {
+
+/* ---------- Troubleshooting Report ---------- */
+
+#troubleshoot-result {
+    margin-top: 20px;
+}
+
+.report-title {
+    color: #292744;
+    font-size: 22px;
+    margin-bottom: 18px;
+}
+
+.report-problem {
+    padding: 16px;
+    margin-bottom: 18px;
+    background: #f3f1ff;
+    border-left: 4px solid #6c63ff;
+    border-radius: 8px;
+}
+
+.report-problem p {
+    color: #292744;
+    font-weight: 600;
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.report-message {
+    padding: 14px;
+    background: #f8fafc;
+    border-radius: 8px;
+}
+
+.report-section {
+    padding: 16px;
+    margin-bottom: 16px;
+    border-radius: 10px;
+}
+
+.report-section h4 {
     margin-bottom: 12px;
+    font-size: 16px;
 }
 
-#troubleshoot-result h4 {
-    margin: 16px 0 8px;
-}
-
-#troubleshoot-result ul {
+.report-section ul {
     padding-left: 22px;
-    margin-bottom: 12px;
 }
 
-#troubleshoot-result li {
-    margin-bottom: 6px;
+.report-section li {
+    margin-bottom: 9px;
+    color: #45445b;
+    line-height: 1.6;
+}
+
+.causes-section {
+    background: #fff7ed;
+    border: 1px solid #fed7aa;
+}
+
+.causes-section h4 {
+    color: #c2410c;
+}
+
+.solutions-section {
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+}
+
+.solutions-section h4 {
+    color: #15803d;
 }
 
 .safety-warning {
-    margin-top: 15px;
-    padding: 12px;
-    border-radius: 8px;
-    background: #fff7ed;
-    color: #c2410c;
-    font-weight: 600;
+    margin-top: 18px;
+    padding: 16px;
+    border-radius: 10px;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
 }
+
+.safety-warning h4 {
+    color: #b91c1c;
+    margin-bottom: 8px;
+}
+
+.safety-warning p {
+    color: #991b1b;
+    font-weight: 500;
+    margin: 0;
+}
+
 
 
 /* ---------- Question History ---------- */
