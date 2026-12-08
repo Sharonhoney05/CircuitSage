@@ -72,7 +72,7 @@ logger.info("CircuitSage application initialized successfully")
 
 @app.get("/")
 def home():
-    return {"message": "Welcome to CircuitSage!"}
+    return FileResponse(STATIC_DIR / "index.html")
 
 
 @app.get("/health")

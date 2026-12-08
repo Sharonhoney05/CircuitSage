@@ -1,19 +1,56 @@
+
 // ---------- DOM Elements ----------
 
+// Authentication
+const registerForm = document.getElementById("register-form");
+const registerUsername = document.getElementById("register-username");
+const registerEmail = document.getElementById("register-email");
+const registerPassword = document.getElementById("register-password");
+const registerButton = document.getElementById("register-button");
+const registerResult = document.getElementById("register-result");
+
+const loginForm = document.getElementById("login-form");
+const loginUsername = document.getElementById("login-username");
+const loginPassword = document.getElementById("login-password");
+const loginButton = document.getElementById("login-button");
+const loginResult = document.getElementById("login-result");
+
+const authForms = document.querySelector(".auth-forms");
+const userStatus = document.getElementById("user-status");
+const welcomeMessage = document.getElementById("welcome-message");
+const logoutButton = document.getElementById("logout-button");
+
+// Question section
 const questionForm = document.getElementById("question-form");
 const questionInput = document.getElementById("question-input");
 const askButton = document.getElementById("ask-button");
 const answerResult = document.getElementById("answer-result");
 
+// Troubleshooting section
 const troubleshootForm = document.getElementById("troubleshoot-form");
 const troubleshootInput = document.getElementById("troubleshoot-input");
 const troubleshootButton = document.getElementById("troubleshoot-button");
 const troubleshootResult = document.getElementById("troubleshoot-result");
 
+// Question history
 const questionHistory = document.getElementById("question-history");
 const refreshButton = document.getElementById("refresh-button");
 const questionSearch = document.getElementById("question-search");
 const clearSearchButton = document.getElementById("clear-search");
+
+
+// ---------- Authentication Headers ----------
+
+function getAuthHeaders(extraHeaders = {}) {
+    const token = sessionStorage.getItem("access_token");
+
+    return {
+        ...extraHeaders,
+        ...(token ? {
+            Authorization: `Bearer ${token}`
+        } : {})
+    };
+}
 
 
 // ---------- Display Messages ----------
@@ -26,12 +63,157 @@ function showResult(element, message, isError = false) {
 }
 
 
+// ---------- Authentication UI ----------
+
+function updateAuthenticationUI() {
+    const token = sessionStorage.getItem("access_token");
+    const username = sessionStorage.getItem("username");
+
+    if (token) {
+        authForms.hidden = true;
+        userStatus.hidden = false;
+        welcomeMessage.textContent = `Welcome, ${username}!`;
+    } else {
+        authForms.hidden = false;
+        userStatus.hidden = true;
+    }
+}
+
+
+// ---------- User Registration ----------
+
+registerForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    const username = registerUsername.value.trim();
+    const email = registerEmail.value.trim();
+    const password = registerPassword.value;
+
+    registerButton.disabled = true;
+    registerButton.textContent = "Registering...";
+
+    try {
+        const response = await fetch("/register", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                username,
+                email,
+                password
+            })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(
+                data.detail || "Registration failed."
+            );
+        }
+
+        showResult(registerResult, data.message);
+        registerForm.reset();
+
+    } catch (error) {
+        showResult(registerResult, error.message, true);
+
+    } finally {
+        registerButton.disabled = false;
+        registerButton.textContent = "Register";
+    }
+});
+
+
+// ---------- User Login ----------
+
+loginForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    const username_or_email = loginUsername.value.trim();
+    const password = loginPassword.value;
+
+    loginButton.disabled = true;
+    loginButton.textContent = "Logging in...";
+
+    try {
+        const response = await fetch("/login", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                username_or_email,
+                password
+            })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(
+                data.detail || "Login failed."
+            );
+        }
+
+        sessionStorage.setItem(
+            "access_token",
+            data.access_token
+        );
+
+        sessionStorage.setItem(
+            "username",
+            username_or_email
+        );
+
+        loginForm.reset();
+
+        updateAuthenticationUI();
+
+        showResult(loginResult, data.message);
+
+        await loadQuestions(questionSearch.value);
+
+    } catch (error) {
+        showResult(loginResult, error.message, true);
+
+    } finally {
+        loginButton.disabled = false;
+        loginButton.textContent = "Login";
+    }
+});
+
+
+// ---------- User Logout ----------
+
+logoutButton.addEventListener("click", () => {
+    sessionStorage.removeItem("access_token");
+    sessionStorage.removeItem("username");
+
+    updateAuthenticationUI();
+
+    questionHistory.innerHTML =
+        '<p class="empty-message">Please log in to view your questions.</p>';
+
+    showResult(
+        loginResult,
+        "You have logged out successfully."
+    );
+});
+
+
 // ---------- Ask Question ----------
 
 questionForm.addEventListener("submit", async (event) => {
     event.preventDefault();
 
     const question = questionInput.value.trim();
+
+    if (!sessionStorage.getItem("access_token")) {
+        showResult(answerResult, "Please log in first.", true);
+        return;
+    }
 
     if (question.length < 3) {
         showResult(
@@ -57,16 +239,18 @@ questionForm.addEventListener("submit", async (event) => {
     try {
         const response = await fetch("/ask", {
             method: "POST",
-            headers: {
+            headers: getAuthHeaders({
                 "Content-Type": "application/json"
-            },
+            }),
             body: JSON.stringify({ question })
         });
 
         const data = await response.json();
 
         if (!response.ok) {
-            throw new Error(data.detail || "Unable to submit question.");
+            throw new Error(
+                data.detail || "Unable to submit question."
+            );
         }
 
         showResult(
@@ -90,20 +274,17 @@ questionForm.addEventListener("submit", async (event) => {
 
 // ---------- Troubleshooting Report ----------
 
-
 function renderTroubleshootingReport(data) {
     troubleshootResult.innerHTML = "";
     troubleshootResult.hidden = false;
 
     const analysis = data.analysis;
 
-    // Report heading
     const heading = document.createElement("h3");
     heading.textContent = "Troubleshooting Report";
     heading.className = "report-title";
     troubleshootResult.appendChild(heading);
 
-    // Problem description
     const problemCard = document.createElement("div");
     problemCard.className = "report-problem";
 
@@ -113,7 +294,6 @@ function renderTroubleshootingReport(data) {
     problemCard.appendChild(problem);
     troubleshootResult.appendChild(problemCard);
 
-    // Handle text-based analysis
     if (typeof analysis === "string") {
         const message = document.createElement("p");
         message.className = "report-message";
@@ -122,7 +302,6 @@ function renderTroubleshootingReport(data) {
         return;
     }
 
-    // Create report sections
     function addSection(title, items, className) {
         if (!Array.isArray(items) || items.length === 0) {
             return;
@@ -160,7 +339,6 @@ function renderTroubleshootingReport(data) {
         "solutions-section"
     );
 
-    // Safety warning
     if (analysis.safety_warning) {
         const warning = document.createElement("div");
         warning.className = "safety-warning";
@@ -177,7 +355,6 @@ function renderTroubleshootingReport(data) {
         troubleshootResult.appendChild(warning);
     }
 }
-
 
 
 // ---------- Troubleshoot Circuit ----------
@@ -211,7 +388,9 @@ troubleshootForm.addEventListener("submit", async (event) => {
         const data = await response.json();
 
         if (!response.ok) {
-            throw new Error(data.detail || "Troubleshooting failed.");
+            throw new Error(
+                data.detail || "Troubleshooting failed."
+            );
         }
 
         renderTroubleshootingReport(data);
@@ -227,9 +406,15 @@ troubleshootForm.addEventListener("submit", async (event) => {
 });
 
 
-// ---------- Load Question History with Search, Edit and Delete ----------
+// ---------- Load Question History ----------
 
 async function loadQuestions(searchTerm = "") {
+    if (!sessionStorage.getItem("access_token")) {
+        questionHistory.innerHTML =
+            '<p class="empty-message">Please log in to view your questions.</p>';
+        return;
+    }
+
     questionHistory.innerHTML =
         '<p class="empty-message">Loading questions...</p>';
 
@@ -243,10 +428,19 @@ async function loadQuestions(searchTerm = "") {
             params.append("search", searchTerm.trim());
         }
 
-        const response = await fetch(`/questions?${params.toString()}`);
+        const response = await fetch(
+            `/questions?${params.toString()}`,
+            {
+                headers: getAuthHeaders()
+            }
+        );
 
         if (!response.ok) {
-            throw new Error("Unable to load question history.");
+            throw new Error(
+                response.status === 401
+                    ? "Your session has expired. Please log in again."
+                    : "Unable to load question history."
+            );
         }
 
         const questions = await response.json();
@@ -321,9 +515,12 @@ async function loadQuestions(searchTerm = "") {
                 saveButton.addEventListener("click", async () => {
                     const updatedQuestion = editInput.value.trim();
 
-                    if (updatedQuestion.length < 3) {
+                    if (
+                        updatedQuestion.length < 3 ||
+                        updatedQuestion.length > 300
+                    ) {
                         editMessage.textContent =
-                            "Question must contain at least 3 characters.";
+                            "Question must contain between 3 and 300 characters.";
                         return;
                     }
 
@@ -336,9 +533,9 @@ async function loadQuestions(searchTerm = "") {
                             `/questions/${item.id}`,
                             {
                                 method: "PUT",
-                                headers: {
+                                headers: getAuthHeaders({
                                     "Content-Type": "application/json"
-                                },
+                                }),
                                 body: JSON.stringify({
                                     question: updatedQuestion
                                 })
@@ -390,7 +587,8 @@ async function loadQuestions(searchTerm = "") {
                     const deleteResponse = await fetch(
                         `/questions/${item.id}`,
                         {
-                            method: "DELETE"
+                            method: "DELETE",
+                            headers: getAuthHeaders()
                         }
                     );
 
@@ -460,5 +658,7 @@ refreshButton.addEventListener("click", () => {
 
 
 // ---------- Initial Page Load ----------
+
+updateAuthenticationUI();
 
 loadQuestions();

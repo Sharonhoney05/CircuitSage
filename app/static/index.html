@@ -25,12 +25,14 @@
         <header class="navbar">
 
             <div class="brand">
+
                 <div class="brand-icon">⚡</div>
 
                 <div>
                     <h1>CircuitSage</h1>
                     <p>Electronics Circuit Assistant</p>
                 </div>
+
             </div>
 
             <div class="status">
@@ -39,6 +41,137 @@
             </div>
 
         </header>
+
+
+        <!-- ---------- Authentication Section ---------- -->
+
+        <section class="auth-section" id="auth-section">
+
+            <div class="auth-card" id="auth-card">
+
+                <h2>Welcome to CircuitSage</h2>
+
+                <p>
+                    Register or log in to access your circuit questions.
+                </p>
+
+                <div class="auth-forms">
+
+                    <!-- Registration Form -->
+
+                    <form id="register-form">
+
+                        <h3>Create Account</h3>
+
+                        <label for="register-username">
+                            Username
+                        </label>
+
+                        <input
+                            type="text"
+                            id="register-username"
+                            minlength="3"
+                            maxlength="50"
+                            required
+                            placeholder="Enter username"
+                        >
+
+                        <label for="register-email">
+                            Email
+                        </label>
+
+                        <input
+                            type="email"
+                            id="register-email"
+                            required
+                            placeholder="Enter email"
+                        >
+
+                        <label for="register-password">
+                            Password
+                        </label>
+
+                        <input
+                            type="password"
+                            id="register-password"
+                            minlength="8"
+                            maxlength="128"
+                            required
+                            placeholder="Minimum 8 characters"
+                        >
+
+                        <button
+                            type="submit"
+                            id="register-button"
+                        >
+                            Register
+                        </button>
+
+                        <p id="register-result" hidden></p>
+
+                    </form>
+
+
+                    <!-- Login Form -->
+
+                    <form id="login-form">
+
+                        <h3>Login</h3>
+
+                        <label for="login-username">
+                            Username or Email
+                        </label>
+
+                        <input
+                            type="text"
+                            id="login-username"
+                            required
+                            placeholder="Enter username or email"
+                        >
+
+                        <label for="login-password">
+                            Password
+                        </label>
+
+                        <input
+                            type="password"
+                            id="login-password"
+                            required
+                            placeholder="Enter password"
+                        >
+
+                        <button
+                            type="submit"
+                            id="login-button"
+                        >
+                            Login
+                        </button>
+
+                        <p id="login-result" hidden></p>
+
+                    </form>
+
+                </div>
+
+
+                <!-- Logged-in User Status -->
+
+                <div id="user-status" hidden>
+
+                    <p id="welcome-message"></p>
+
+                    <button
+                        type="button"
+                        id="logout-button"
+                    >
+                        Logout
+                    </button>
+
+                </div>
+
+            </div>
+
+        </section>
 
 
         <!-- ---------- Main Content ---------- -->
@@ -107,7 +240,10 @@
                                 Maximum 300 characters
                             </span>
 
-                            <button type="submit" id="ask-button">
+                            <button
+                                type="submit"
+                                id="ask-button"
+                            >
                                 Ask Question <span>→</span>
                             </button>
 
@@ -188,6 +324,7 @@
                     </div>
 
                     <button
+                        type="button"
                         id="refresh-button"
                         class="refresh-button"
                     >
