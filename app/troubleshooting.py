@@ -1,4 +1,4 @@
-def troubleshoot_circuit(problem):
+def troubleshoot_circuit(problem: str) -> dict | str:
 
     # ---------- Normalize User Input ----------
 
@@ -164,9 +164,7 @@ def troubleshoot_circuit(problem):
     matched_problem = aliases.get(normalized_problem)
 
     if matched_problem is None:
-        return (
-            "Problem not found. Please select a supported problem."
-        )
+        return "Problem not found. Please select a supported problem."
 
     result = solutions[matched_problem]
 

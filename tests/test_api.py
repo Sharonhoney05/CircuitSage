@@ -1,7 +1,7 @@
-
 from fastapi.testclient import TestClient
 
-from app.main import app, get_db
+from app.main import app, get_current_user
+from types import SimpleNamespace
 
 client = TestClient(app)
 
@@ -21,10 +21,22 @@ def test_health_endpoint():
 
 
 def test_ask_question_validation():
-    response = client.post(
-        "/ask",
-        json={"question": "Hi"}
+
+    test_user = SimpleNamespace(
+        id=1,
+        username="testuser",
+        email="test@example.com"
     )
+
+    app.dependency_overrides[get_current_user] = lambda: test_user
+
+    try:
+        response = client.post(
+            "/ask",
+            json={"question": "Hi"}
+        )
+    finally:
+        app.dependency_overrides.pop(get_current_user, None)
 
     assert response.status_code == 422
 

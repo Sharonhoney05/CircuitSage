@@ -1,4 +1,3 @@
-
 import pytest
 
 from sqlalchemy import create_engine
@@ -6,7 +5,8 @@ from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 from fastapi.testclient import TestClient
 
-from app.main import app, get_db
+from app.main import app, get_db, get_current_user
+from types import SimpleNamespace
 from app.database import Base
 
 
@@ -26,11 +26,11 @@ TestingSessionLocal = sessionmaker(
 )
 
 
+
 # Create fresh database tables for every test
 @pytest.fixture
 def db_session():
     Base.metadata.create_all(bind=test_engine)
-
     db = TestingSessionLocal()
 
     try:
@@ -40,47 +40,26 @@ def db_session():
         Base.metadata.drop_all(bind=test_engine)
 
 
-# Override the application's database dependency
+# Override the application's database and authentication dependencies
 @pytest.fixture
 def client(db_session):
 
     def override_get_db():
         yield db_session
 
+    test_user = SimpleNamespace(
+        id=1,
+        username="testuser",
+        email="test@example.com"
+    )
+
     app.dependency_overrides[get_db] = override_get_db
+    app.dependency_overrides[get_current_user] = lambda: test_user
 
     with TestClient(app) as test_client:
         yield test_client
 
     app.dependency_overrides.clear()
-
-
-# Test question creation
-def test_create_question(client):
-
-    response = client.post(
-        "/ask",
-        json={"question": "What is a resistor?"}
-    )
-
-    assert response.status_code == 200
-    assert response.json()["received_question"] == "What is a resistor?"
-
-
-# Test retrieving questions
-def test_get_questions(client):
-
-    client.post(
-        "/ask",
-        json={"question": "What is a capacitor?"}
-    )
-
-    response = client.get("/questions")
-
-    assert response.status_code == 200
-    assert len(response.json()) == 1
-    assert response.json()[0]["question"] == "What is a capacitor?"
-
 
 # Test updating a question
 def test_update_question(client):

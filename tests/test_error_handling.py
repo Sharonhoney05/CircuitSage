@@ -1,8 +1,8 @@
-import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy.exc import SQLAlchemyError
 
-from app.main import app, get_db
+from app.main import app, get_db, get_current_user
+from types import SimpleNamespace
 
 
 # Simulate a database session that fails during commit
@@ -28,32 +28,34 @@ def test_ask_returns_500_and_rolls_back_on_database_error():
     def override_get_db():
         yield db
 
+    test_user = SimpleNamespace(
+        id=1,
+        username="testuser",
+        email="test@example.com"
+    )
+
     app.dependency_overrides[get_db] = override_get_db
+    app.dependency_overrides[get_current_user] = lambda: test_user
 
     try:
         client = TestClient(app)
 
         response = client.post(
             "/ask",
-            json={
-                "question": "Why is my LED flickering?"
-            }
+            json={"question": "Why is my LED flickering?"}
         )
 
     finally:
         app.dependency_overrides.clear()
 
     assert response.status_code == 500
-
     assert response.json()["detail"] == (
         "Unable to save your question. Please try again."
     )
-
     assert db.rollback_called is True
 
 
 def test_update_returns_500_and_rolls_back_on_database_error():
-
 
     class FakeQuestion:
         id = 1
@@ -62,7 +64,7 @@ def test_update_returns_500_and_rolls_back_on_database_error():
     fake_question = FakeQuestion()
 
     class FakeQuery:
-        def filter(self, condition):
+        def filter(self, *conditions):
             return self
 
         def first(self):
@@ -77,27 +79,30 @@ def test_update_returns_500_and_rolls_back_on_database_error():
     def override_get_db():
         yield db
 
+    test_user = SimpleNamespace(
+        id=1,
+        username="testuser",
+        email="test@example.com"
+    )
+
     app.dependency_overrides[get_db] = override_get_db
+    app.dependency_overrides[get_current_user] = lambda: test_user
 
     try:
         client = TestClient(app)
 
         response = client.put(
             "/questions/1",
-            json={
-                "question": "Why is my circuit overheating?"
-            }
+            json={"question": "Why is my circuit overheating?"}
         )
 
     finally:
         app.dependency_overrides.clear()
 
     assert response.status_code == 500
-
     assert response.json()["detail"] == (
         "Unable to update the question. Please try again."
     )
-
     assert db.rollback_called is True
 
 
@@ -110,7 +115,7 @@ def test_delete_returns_500_and_rolls_back_on_database_error():
     fake_question = FakeQuestion()
 
     class FakeQuery:
-        def filter(self, condition):
+        def filter(self, *conditions):
             return self
 
         def first(self):
@@ -129,7 +134,14 @@ def test_delete_returns_500_and_rolls_back_on_database_error():
     def override_get_db():
         yield db
 
+    test_user = SimpleNamespace(
+        id=1,
+        username="testuser",
+        email="test@example.com"
+    )
+
     app.dependency_overrides[get_db] = override_get_db
+    app.dependency_overrides[get_current_user] = lambda: test_user
 
     try:
         client = TestClient(app)
@@ -140,10 +152,7 @@ def test_delete_returns_500_and_rolls_back_on_database_error():
         app.dependency_overrides.clear()
 
     assert response.status_code == 500
-
     assert response.json()["detail"] == (
         "Unable to delete the question. Please try again."
     )
-
     assert db.rollback_called is True
-
