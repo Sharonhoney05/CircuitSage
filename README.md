@@ -1,32 +1,114 @@
 # CircuitSage ⚡
 
-**AI-powered Electronics Circuit Troubleshooting Assistant**
+**Full-Stack Electronics Circuit Troubleshooting Assistant**
 
-CircuitSage is a backend application built using Python and FastAPI that helps users troubleshoot common electronics circuit problems and manage their electronics-related questions.
+CircuitSage is a full-stack web application built using Python, FastAPI, SQLite, and JavaScript. It allows users to register, authenticate, submit electronics-related questions, manage saved questions, and troubleshoot common circuit problems through a rule-based knowledge base.
+
+## 📊 Project Overview
+
+| Metric | Verified Value |
+|---|---:|
+| Python version used | 3.12.3 |
+| Direct dependencies | 9 |
+| REST API endpoints | 9 |
+| Automated tests | 30 |
+| Passing tests | 30 |
+| Failed tests | 0 |
+| Troubleshooting categories | 8 |
+| Accepted troubleshooting phrases | 20 |
+| Possible causes in knowledge base | 27 |
+| Suggested solutions in knowledge base | 27 |
+| Electrical safety warnings | 8 |
+| JWT access-token validity | 30 minutes |
+| Default question-history limit | 10 |
+| Maximum question-history limit | 100 |
 
 ## 🚀 Features
 
-- **User Registration:** Create an account with secure password hashing.
-- **User Authentication:** JWT-based authentication.
-- **Ask Questions:** Submit and save electronics-related questions.
-- **Question Management:** Retrieve, update and delete saved questions.
-- **Circuit Troubleshooting:** Identify possible causes and solutions for common circuit problems.
-- **Database Integration:** Store user and question data using SQLite and SQLAlchemy.
-- **Input Validation:** Validate incoming API requests using Pydantic.
-- **Error Handling:** Handle database errors and invalid requests.
+### 1. User Authentication
+
+- User registration with username and email validation.
+- Secure password hashing using Argon2.
+- Login using username or email.
+- JWT-based authentication using HS256.
+- Access tokens expire after 30 minutes.
+- Protected endpoints require a valid Bearer token.
+
+### 2. Electronics Question Management
+
+- Submit and save electronics-related questions.
+- Retrieve user-specific question history.
+- Search questions using keywords.
+- Update existing questions.
+- Delete saved questions.
+- Pagination using `limit` and `skip` parameters.
+- Users can only access their own saved questions.
+
+### 3. Circuit Troubleshooting
+
+Provides rule-based troubleshooting guidance for 8 supported problem categories:
+
+1. LED not glowing
+2. LED glowing dimly
+3. Circuit overheating
+4. LED flickering
+5. Circuit not powering on
+6. Short circuit
+7. Resistor overheating
+8. Motor not rotating
+
+**Troubleshooting knowledge base statistics:**
+
+- 8 supported problem categories.
+- 20 accepted input phrases, including aliases.
+- 27 possible causes.
+- 27 suggested solutions.
+- 8 electrical safety warnings.
+
+Each troubleshooting response includes:
+
+- Possible causes.
+- Suggested solutions.
+- Electrical safety warnings.
+
+### 4. Frontend Dashboard
+
+- User registration and login interface.
+- Electronics question submission.
+- Circuit troubleshooting interface.
+- Question history display.
+- Search, update, and delete operations.
+- Responsive layout using HTML and CSS.
+- JavaScript integration with FastAPI endpoints.
+
+### 5. Backend and Database
+
+- REST API development using FastAPI.
+- SQLite database integration.
+- SQLAlchemy ORM.
+- Pydantic request validation and response models.
+- Database transaction handling and rollback.
+- Application logging and error handling.
 
 ## 🛠️ Technology Stack
 
-| Technology | Purpose |
+| Technology | Version / Purpose |
 |---|---|
-| Python | Backend programming |
-| FastAPI | REST API development |
-| SQLite | Database |
-| SQLAlchemy | Database ORM |
+| Python | 3.12.3 |
+| FastAPI | 0.165.0 |
+| Uvicorn | 0.55.0 |
+| SQLite | Relational database |
+| SQLAlchemy | 2.1.9 |
 | Pydantic | Data validation |
-| JWT | Authentication |
-| Argon2 | Password hashing |
-| Pytest | Automated testing |
+| HTML5 | Frontend structure |
+| CSS3 | Frontend styling |
+| JavaScript | Frontend functionality and API integration |
+| PyJWT | 2.15.1 |
+| pwdlib[argon2] | 0.4.2 |
+| email-validator | 2.4.0 |
+| python-dotenv | 1.2.4 |
+| Pytest | 9.2.0 |
+| HTTPX | 0.29.0 |
 
 ## 📂 Project Structure
 
@@ -38,14 +120,20 @@ CircuitSage/
 │   ├── database.py
 │   ├── models.py
 │   ├── security.py
-│   └── troubleshooting.py
-│
-├── static/
-│   ├── index.html
-│   ├── script.js
-│   └── style.css
+│   ├── troubleshooting.py
+│   │
+│   └── static/
+│       ├── index.html
+│       ├── script.js
+│       └── style.css
 │
 ├── tests/
+│   ├── test_api.py
+│   ├── test_auth.py
+│   ├── test_database.py
+│   ├── test_error_handling.py
+│   └── test_security.py
+│
 ├── .gitignore
 ├── requirements.txt
 └── README.md
@@ -68,9 +156,16 @@ py -m venv venv
 
 ### 3. Activate the virtual environment
 
-**Windows PowerShell:**
+For Windows PowerShell:
 
 ```powershell
+.\venv\Scripts\Activate.ps1
+```
+
+If PowerShell blocks script execution, run:
+
+```powershell
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 .\venv\Scripts\Activate.ps1
 ```
 
@@ -82,7 +177,21 @@ py -m pip install -r requirements.txt
 
 ### 5. Configure environment variables
 
-Create a `.env` file and configure the required application secrets. Never commit real secrets to GitHub.
+Create a `.env` file in the project root directory.
+
+Generate a secure secret key:
+
+```powershell
+py -c "import secrets; print(secrets.token_urlsafe(32))"
+```
+
+Add the generated value to `.env`:
+
+```env
+SECRET_KEY=your_generated_secret_key
+```
+
+Do not commit your `.env` file or expose your secret key publicly.
 
 ### 6. Run the application
 
@@ -90,48 +199,95 @@ Create a `.env` file and configure the required application secrets. Never commi
 uvicorn app.main:app --reload
 ```
 
-## 📖 API Documentation
+### 7. Open the application
 
-Once the application is running, access the interactive Swagger documentation:
+| Resource | URL |
+|---|---|
+| CircuitSage Dashboard | http://127.0.0.1:8000/ |
+| API Documentation | http://127.0.0.1:8000/docs |
+| Health Check | http://127.0.0.1:8000/health |
 
-```text
-http://127.0.0.1:8000/docs
-```
+## 📖 REST API Endpoints
 
-### Available API Endpoints
+CircuitSage provides 9 API endpoints.
 
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/` | Welcome message |
-| GET | `/health` | Application health check |
-| POST | `/register` | Register a user |
-| POST | `/login` | Authenticate a user |
-| POST | `/ask` | Submit an electronics question |
-| GET | `/questions` | Retrieve saved questions |
-| PUT | `/questions/{question_id}` | Update a question |
-| DELETE | `/questions/{question_id}` | Delete a question |
-| POST | `/troubleshoot` | Troubleshoot circuit problems |
+| Method | Endpoint | Description | Authentication |
+|---|---|---|---|
+| GET | `/` | Serve frontend dashboard | Public |
+| GET | `/health` | Application health check | Public |
+| POST | `/register` | Register a new user | Public |
+| POST | `/login` | Authenticate a user | Public |
+| POST | `/ask` | Submit an electronics question | Required |
+| GET | `/questions` | Retrieve question history | Required |
+| PUT | `/questions/{question_id}` | Update a saved question | Required |
+| DELETE | `/questions/{question_id}` | Delete a saved question | Required |
+| POST | `/troubleshoot` | Troubleshoot a circuit problem | Public |
 
-## 🧪 Testing
+### Input Validation Limits
 
-Run the automated test suite using:
+| Input | Minimum | Maximum |
+|---|---:|---:|
+| Username | 3 characters | 50 characters |
+| Password | 8 characters | 128 characters |
+| Electronics question | 3 characters | 300 characters |
+| Troubleshooting problem | 3 characters | 100 characters |
+| Login username/email field | 3 characters | 255 characters |
+
+### Question History Pagination
+
+- Default `limit`: 10
+- Maximum `limit`: 100
+- Minimum `limit`: 1
+- Default `skip`: 0
+
+## 🔐 Security
+
+- Argon2 password hashing.
+- JWT authentication with HS256.
+- 30-minute access-token expiration.
+- Bearer-token verification for protected routes.
+- User-specific database access restrictions.
+- Input validation through Pydantic.
+- Environment-based secret-key configuration.
+- Database rollback on handled database errors.
+
+## 🧪 Automated Testing
+
+Run the complete test suite:
 
 ```bash
 py -m pytest -v
 ```
 
-The project has successfully passed **30 automated tests** covering API functionality, authentication, database operations, security and error handling.
+### Latest Verified Test Results
 
-## 🔐 Security
+| Test Module | Tests |
+|---|---:|
+| API tests | 5 |
+| Authentication tests | 10 |
+| Database tests | 9 |
+| Error-handling tests | 3 |
+| Security tests | 3 |
+| **Total** | **30** |
 
-- Passwords are securely hashed using Argon2.
-- Protected endpoints use JWT authentication.
-- User-specific question access is enforced.
-- Sensitive configuration values are kept in environment variables.
+**Latest verified result: 30 passed, 0 failed.**
+
+The tests cover API functionality, user authentication, authorization, database operations, input validation, password hashing, and error handling.
 
 ## 🎯 Project Objective
 
-The objective of CircuitSage is to combine electronics knowledge with backend software development by building a structured REST API application with authentication, database integration, validation and testing.
+CircuitSage demonstrates the integration of electronics domain knowledge with full-stack Python development.
+
+The project focuses on practical software engineering concepts, including:
+
+- REST API development.
+- User authentication and authorization.
+- Database management and CRUD operations.
+- Frontend-backend integration.
+- Input validation.
+- Error handling and logging.
+- Automated testing.
+- Secure password management.
 
 ## 👩‍💻 Author
 
@@ -139,3 +295,7 @@ The objective of CircuitSage is to combine electronics knowledge with backend so
 
 Electronics and Communication Engineering  
 2027 Batch
+
+## 🔗 Repository
+
+[GitHub – CircuitSage](https://github.com/Sharonhoney05/CircuitSage)
