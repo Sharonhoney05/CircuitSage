@@ -10,7 +10,8 @@ def test_home_endpoint():
     response = client.get("/")
 
     assert response.status_code == 200
-    assert response.json()["message"] == "Welcome to CircuitSage!"
+    assert "text/html" in response.headers["content-type"]
+    assert "CircuitSage" in response.text
 
 
 def test_health_endpoint():
