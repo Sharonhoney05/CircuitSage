@@ -4,6 +4,44 @@
 
 CircuitSage is a full-stack web application built using Python, FastAPI, SQLite, and JavaScript. It allows users to register, authenticate, submit electronics-related questions, manage saved questions, and troubleshoot common circuit problems through a rule-based knowledge base.
 
+## 📸 Application Screenshots
+
+### 1. User Authentication
+
+Registration and login interface.
+
+![CircuitSage Authentication](screenshots/01-authentication.png)
+
+### 2. Dashboard Welcome
+
+Personalized welcome screen after successful login.
+
+![CircuitSage Dashboard Welcome](screenshots/02-dashboard-welcome.png)
+
+### 3. Core Features
+
+Electronics question submission and circuit troubleshooting interface.
+
+![CircuitSage Core Features](screenshots/03-core-features.png)
+
+### 4. Circuit Troubleshooting
+
+Diagnostic report displaying possible causes, suggested solutions, and electrical safety warnings.
+
+![CircuitSage Troubleshooting](screenshots/04-troubleshooting-report.png)
+
+### 5. Question History
+
+Saved electronics questions with edit and delete functionality.
+
+![CircuitSage Question History](screenshots/05-question-history.png)
+
+### 6. API Documentation
+
+Interactive REST API documentation powered by FastAPI Swagger UI.
+
+![CircuitSage API Documentation](screenshots/06-api-documentation.png)
+
 ## 📊 Project Overview
 
 | Metric | Verified Value |
@@ -134,6 +172,14 @@ CircuitSage/
 │   ├── test_error_handling.py
 │   └── test_security.py
 │
+├── screenshots/
+│   ├── 01-authentication.png
+│   ├── 02-dashboard-welcome.png
+│   ├── 03-core-features.png
+│   ├── 04-troubleshooting-report.png
+│   ├── 05-question-history.png
+│   └── 06-api-documentation.png
+│
 ├── .gitignore
 ├── requirements.txt
 └── README.md
@@ -240,54 +286,21 @@ CircuitSage provides 9 API endpoints.
 - Minimum `limit`: 1
 - Default `skip`: 0
 
-## 🔐 Security
+## 🧪 Testing
 
-- Argon2 password hashing.
-- JWT authentication with HS256.
-- 30-minute access-token expiration.
-- Bearer-token verification for protected routes.
-- User-specific database access restrictions.
-- Input validation through Pydantic.
-- Environment-based secret-key configuration.
-- Database rollback on handled database errors.
+CircuitSage includes an automated test suite using Pytest and HTTPX.
 
-## 🧪 Automated Testing
-
-Run the complete test suite:
+Run the tests using:
 
 ```bash
-py -m pytest -v
+py -m pytest -q
 ```
 
-### Latest Verified Test Results
+**Latest verified test results:**
 
-| Test Module | Tests |
-|---|---:|
-| API tests | 5 |
-| Authentication tests | 10 |
-| Database tests | 9 |
-| Error-handling tests | 3 |
-| Security tests | 3 |
-| **Total** | **30** |
-
-**Latest verified result: 30 passed, 0 failed.**
-
-The tests cover API functionality, user authentication, authorization, database operations, input validation, password hashing, and error handling.
-
-## 🎯 Project Objective
-
-CircuitSage demonstrates the integration of electronics domain knowledge with full-stack Python development.
-
-The project focuses on practical software engineering concepts, including:
-
-- REST API development.
-- User authentication and authorization.
-- Database management and CRUD operations.
-- Frontend-backend integration.
-- Input validation.
-- Error handling and logging.
-- Automated testing.
-- Secure password management.
+- Total tests: 30
+- Passed: 30
+- Failed: 0
 
 ## 👩‍💻 Author
 
