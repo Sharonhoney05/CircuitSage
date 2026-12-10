@@ -27,10 +27,13 @@ from app.troubleshooting import troubleshoot_circuit
 
 load_dotenv()
 
-SECRET_KEY = os.getenv("SECRET_KEY")
+SECRET_KEY = os.getenv("SECRET_KEY", "").strip()
 
 if not SECRET_KEY:
-    raise RuntimeError("SECRET_KEY is missing from the .env file")
+    raise RuntimeError(
+        "SECRET_KEY is missing or empty. "
+        "Please configure it in your .env file."
+    )
 
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 30
@@ -46,7 +49,6 @@ logging.basicConfig(
 logger = logging.getLogger("CircuitSage")
 
 
-
 # ---------- Database Initialization ----------
 
 Base.metadata.create_all(bind=engine)
@@ -56,7 +58,7 @@ Base.metadata.create_all(bind=engine)
 
 app = FastAPI(
     title="CircuitSage",
-    description="AI-powered Electronics Circuit Assistant",
+    description="Rule-based Electronics Circuit Troubleshooting Assistant",
     version="1.0.0"
 )
 
@@ -70,6 +72,7 @@ app.mount(
 
 logger.info("CircuitSage application initialized successfully")
 
+
 @app.get("/")
 def home():
     return FileResponse(STATIC_DIR / "index.html")
@@ -78,6 +81,7 @@ def home():
 @app.get("/health")
 def health_check():
     return {"status": "Healthy"}
+
 
 # ---------- Database Dependency ----------
 
@@ -132,12 +136,14 @@ class UpdateQuestionResponse(BaseModel):
     id: int
     updated_question: str
 
+
 class TroubleshootRequest(BaseModel):
     problem: str = Field(
         min_length=3,
         max_length=100,
         description="Describe your circuit problem"
     )
+
 
 class TroubleshootAnalysis(BaseModel):
     status: str
@@ -149,6 +155,7 @@ class TroubleshootAnalysis(BaseModel):
 class TroubleshootResponse(BaseModel):
     problem: str
     analysis: TroubleshootAnalysis
+
 
 # ---------- Authentication Request and Response Models ----------
 
@@ -175,7 +182,8 @@ class UserLoginResponse(BaseModel):
     token_type: str = "bearer"
     message: str
 
-# ---------- OAuth2 Authentication ----------
+
+# ---------- Bearer Token Authentication ----------
 
 security = HTTPBearer(auto_error=False)
 
@@ -201,8 +209,6 @@ def create_access_token(data: dict):
 
 
 # ---------- JWT Token Verification ----------
-
-
 
 def get_current_user(
     credentials: HTTPAuthorizationCredentials | None = Depends(security),
@@ -328,7 +334,6 @@ def login_user(
 
 # ---------- Ask Question Endpoint ----------
 
-
 @app.post("/ask", response_model=AskResponse)
 def ask_question(
     request: QuestionRequest,
@@ -395,7 +400,7 @@ def get_questions(
     current_user: User = Depends(get_current_user)
 ):
     query = db.query(Question).filter(
-    Question.user_id == current_user.id
+        Question.user_id == current_user.id
     )
 
     if search is not None:
@@ -426,7 +431,6 @@ def get_questions(
 
 
 # ---------- Delete Question Endpoint ----------
-
 
 @app.delete(
     "/questions/{question_id}",
@@ -476,8 +480,8 @@ def delete_question(
         "deleted_id": question_id
     }
 
-# ---------- Update Question Endpoint ----------
 
+# ---------- Update Question Endpoint ----------
 
 @app.put(
     "/questions/{question_id}",
@@ -530,6 +534,7 @@ def update_question(
         "id": question.id,
         "updated_question": question.question
     }
+
 
 # ---------- Circuit Troubleshooting Endpoint ----------
 

@@ -44,29 +44,19 @@ Interactive REST API documentation powered by FastAPI Swagger UI.
 
 ## 📊 Project Overview
 
-| Metric | Verified Value |
+| Metric | Value |
 |---|---:|
 | Python version used | 3.12.3 |
 | Direct dependencies | 9 |
 | REST API endpoints | 9 |
-| Automated tests | 30 |
-| Passing tests | 30 |
-| Failed tests | 0 |
-| Troubleshooting categories | 8 |
-| Accepted troubleshooting phrases | 20 |
-| Possible causes in knowledge base | 27 |
-| Suggested solutions in knowledge base | 27 |
-| Electrical safety warnings | 8 |
 | JWT access-token validity | 30 minutes |
-| Default question-history limit | 10 |
-| Maximum question-history limit | 100 |
 
 ## 🚀 Features
 
 ### 1. User Authentication
 
 - User registration with username and email validation.
-- Secure password hashing using Argon2.
+- Password hashing using Argon2id.
 - Login using username or email.
 - JWT-based authentication using HS256.
 - Access tokens expire after 30 minutes.
@@ -95,14 +85,6 @@ Provides rule-based troubleshooting guidance for 8 supported problem categories:
 7. Resistor overheating
 8. Motor not rotating
 
-**Troubleshooting knowledge base statistics:**
-
-- 8 supported problem categories.
-- 20 accepted input phrases, including aliases.
-- 27 possible causes.
-- 27 suggested solutions.
-- 8 electrical safety warnings.
-
 Each troubleshooting response includes:
 
 - Possible causes.
@@ -128,6 +110,37 @@ Each troubleshooting response includes:
 - Database transaction handling and rollback.
 - Application logging and error handling.
 
+## 🏗️ Architecture
+
+CircuitSage follows a simple client-server architecture:
+
+```text
+Browser (HTML, CSS, JavaScript)
+              |
+              v
+         FastAPI Backend
+              |
+              v
+        SQLAlchemy ORM
+              |
+              v
+         SQLite Database
+```
+
+The frontend communicates with FastAPI endpoints, while SQLAlchemy manages database operations with SQLite.
+
+## 🔐 Security
+
+CircuitSage implements the following security measures:
+
+- **Password security:** Passwords are hashed using Argon2id through `pwdlib`.
+- **Authentication:** JWT access tokens use the HS256 algorithm.
+- **Token expiration:** Access tokens expire after 30 minutes.
+- **User isolation:** Question retrieval, updates, and deletions are restricted to the authenticated user's records.
+- **Secret management:** The JWT secret is loaded from the local `.env` file. Application startup fails if the secret is missing or empty.
+- **Input validation:** Request fields have defined minimum and maximum lengths.
+- **Protected endpoints:** Electronics question management requires valid authentication.
+
 ## 🛠️ Technology Stack
 
 | Technology | Version / Purpose |
@@ -135,9 +148,9 @@ Each troubleshooting response includes:
 | Python | 3.12.3 |
 | FastAPI | 0.165.0 |
 | Uvicorn | 0.55.0 |
-| SQLite | Relational database |
 | SQLAlchemy | 2.1.9 |
-| Pydantic | Data validation |
+| SQLite | Relational database |
+| Pydantic | Request validation and data models |
 | HTML5 | Frontend structure |
 | CSS3 | Frontend styling |
 | JavaScript | Frontend functionality and API integration |
@@ -180,6 +193,7 @@ CircuitSage/
 │   ├── 05-question-history.png
 │   └── 06-api-documentation.png
 │
+├── .env.example
 ├── .gitignore
 ├── requirements.txt
 └── README.md
@@ -223,7 +237,11 @@ py -m pip install -r requirements.txt
 
 ### 5. Configure environment variables
 
-Create a `.env` file in the project root directory.
+Create your local `.env` file using the example:
+
+```powershell
+Copy-Item .env.example .env
+```
 
 Generate a secure secret key:
 
@@ -231,13 +249,13 @@ Generate a secure secret key:
 py -c "import secrets; print(secrets.token_urlsafe(32))"
 ```
 
-Add the generated value to `.env`:
+Open `.env` and replace the blank value with your generated secret:
 
 ```env
 SECRET_KEY=your_generated_secret_key
 ```
 
-Do not commit your `.env` file or expose your secret key publicly.
+**Important:** Never commit your `.env` file or expose your secret key publicly. The `.env.example` file is a template and does not contain an actual secret.
 
 ### 6. Run the application
 
@@ -301,6 +319,22 @@ py -m pytest -q
 - Total tests: 30
 - Passed: 30
 - Failed: 0
+
+## ⚠️ Limitations
+
+- Troubleshooting is rule-based and does not currently use a machine learning or large language model.
+- JWT authentication does not currently support refresh tokens.
+- SQLite is intended for local development and single-instance use rather than large-scale concurrent deployments.
+- The `/troubleshoot` endpoint is public and does not currently implement rate limiting.
+
+## 🔮 Future Improvements
+
+- Implement CI/CD automation.
+- Add Docker support.
+- Deploy the application to a cloud platform.
+- Introduce API rate limiting.
+- Explore LLM-assisted electronics troubleshooting.
+- Improve scalability and production deployment support.
 
 ## 👩‍💻 Author
 
