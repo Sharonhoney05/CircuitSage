@@ -1,0 +1,16 @@
+services:
+  circuitsage:
+    build: .
+    container_name: circuitsage-app
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: sqlite:////app/data/circuitsage.db
+    volumes:
+      - circuitsage_data:/app/data
+    restart: unless-stopped
+
+volumes:
+  circuitsage_data:
