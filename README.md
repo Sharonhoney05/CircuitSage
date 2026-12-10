@@ -1,19 +1,21 @@
-﻿# CircuitSage âš¡
+# CircuitSage ⚡
+
+![CI](https://github.com/Sharonhoney05/CircuitSage/actions/workflows/ci.yml/badge.svg)
 
 **Full-Stack Electronics Circuit Troubleshooting Assistant**
 
-CircuitSage is a full-stack web application designed to help users understand and troubleshoot common electronics circuit problems. Built with Python, FastAPI, SQLite, and JavaScript, it provides secure user authentication, personalized question management, and rule-based electronics troubleshooting.
+CircuitSage is a full-stack web application designed to help users understand and troubleshoot common electronics circuit problems. Built using Python, FastAPI, SQLite, SQLAlchemy, and JavaScript, it provides secure user authentication, personalized question management, and rule-based electronics troubleshooting.
 
-The application is containerized using Docker and includes automated testing and continuous integration through GitHub Actions.
+The application includes Docker containerization, automated testing with pytest, and continuous integration through GitHub Actions.
 
-## ðŸš€ Features
+## 🚀 Features
 
 ### User Authentication
 - User registration and login.
 - Password hashing using Argon2.
-- JWT-based authentication.
+- JWT-based authentication using HS256.
 - Protected API endpoints.
-- User-specific question access.
+- User-specific question access and data isolation.
 
 ### Question Management
 - Submit electronics-related questions.
@@ -27,7 +29,7 @@ The application is containerized using Docker and includes automated testing and
 - Eight supported troubleshooting categories.
 - Identification of possible causes.
 - Suggested troubleshooting guidance.
-- Safety warnings where applicable.
+- Electrical safety warnings where applicable.
 
 ### Frontend
 - Responsive web interface.
@@ -39,16 +41,16 @@ The application is containerized using Docker and includes automated testing and
 ### Docker Containerization
 - Docker-based application deployment.
 - Docker Compose configuration.
-- Persistent SQLite database storage using Docker volumes.
+- Persistent SQLite database storage using a named volume.
 - Configurable database location.
 - Environment-based secret configuration.
 
 ### Testing and Continuous Integration
-- Automated tests using pytest.
+- Automated test suite using pytest.
 - GitHub Actions CI workflow.
 - Automated test execution on pushes and pull requests.
 
-## ðŸ› ï¸ Technology Stack
+## 🛠️ Technology Stack
 
 | Technology | Purpose |
 |---|---|
@@ -68,7 +70,33 @@ The application is containerized using Docker and includes automated testing and
 | Docker | Application containerization |
 | Docker Compose | Container orchestration |
 
-## ðŸ“¸ Application Screenshots
+## 🏗️ System Architecture
+
+CircuitSage follows a layered architecture in which the frontend communicates with the FastAPI backend, which uses SQLAlchemy for database operations.
+
+```text
+       User
+        |
+        v
+     Browser
+  (HTML, CSS, JS)
+        |
+        v
+    FastAPI
+  (REST API Layer)
+        |
+        v
+   SQLAlchemy
+   (ORM Layer)
+        |
+        v
+     SQLite
+    (Database)
+```
+
+The backend handles authentication, request validation, question management, and troubleshooting operations.
+
+## 📸 Application Screenshots
 
 ### 1. Authentication
 ![Authentication](screenshots/01-authentication.png)
@@ -88,56 +116,55 @@ The application is containerized using Docker and includes automated testing and
 ### 6. API Documentation
 ![API Documentation](screenshots/06-api-documentation.png)
 
-## ðŸ“‚ Project Structure
+## 📂 Project Structure
 
 ```text
 CircuitSage/
-â”‚
-â”œâ”€â”€ app/
-â”‚   â”œâ”€â”€ __init__.py
-â”‚   â”œâ”€â”€ main.py
-â”‚   â”œâ”€â”€ database.py
-â”‚   â”œâ”€â”€ models.py
-â”‚   â”œâ”€â”€ security.py
-â”‚   â”œâ”€â”€ troubleshooting.py
-â”‚   â”‚
-â”‚   â””â”€â”€ static/
-â”‚       â”œâ”€â”€ index.html
-â”‚       â”œâ”€â”€ style.css
-â”‚       â””â”€â”€ script.js
-â”‚
-â”œâ”€â”€ tests/
-â”‚   â”œâ”€â”€ test_api.py
-â”‚   â”œâ”€â”€ test_auth.py
-â”‚   â”œâ”€â”€ test_database.py
-â”‚   â”œâ”€â”€ test_error_handling.py
-â”‚   â””â”€â”€ test_security.py
-â”‚
-â”œâ”€â”€ screenshots/
-â”‚   â”œâ”€â”€ 01-authentication.png
-â”‚   â”œâ”€â”€ 02-dashboard-welcome.png
-â”‚   â”œâ”€â”€ 03-core-features.png
-â”‚   â”œâ”€â”€ 04-troubleshooting-report.png
-â”‚   â”œâ”€â”€ 05-question-history.png
-â”‚   â””â”€â”€ 06-api-documentation.png
-â”‚
-â”œâ”€â”€ .github/
-â”‚   â””â”€â”€ workflows/
-â”‚       â””â”€â”€ ci.yml
-â”‚
-â”œâ”€â”€ .dockerignore
-â”œâ”€â”€ .env.example
-â”œâ”€â”€ .gitignore
-â”œâ”€â”€ Dockerfile
-â”œâ”€â”€ compose.yaml
-â”œâ”€â”€ requirements.txt
-â”œâ”€â”€ README.md
-â””â”€â”€ circuitsage.db
+|
+|-- app/
+|   |-- __init__.py
+|   |-- main.py
+|   |-- database.py
+|   |-- models.py
+|   |-- security.py
+|   |-- troubleshooting.py
+|   |
+|   |-- static/
+|       |-- index.html
+|       |-- style.css
+|       |-- script.js
+|
+|-- tests/
+|   |-- test_api.py
+|   |-- test_auth.py
+|   |-- test_database.py
+|   |-- test_error_handling.py
+|   |-- test_security.py
+|
+|-- screenshots/
+|   |-- 01-authentication.png
+|   |-- 02-dashboard-welcome.png
+|   |-- 03-core-features.png
+|   |-- 04-troubleshooting-report.png
+|   |-- 05-question-history.png
+|   |-- 06-api-documentation.png
+|
+|-- .github/
+|   |-- workflows/
+|       |-- ci.yml
+|
+|-- .dockerignore
+|-- .env.example
+|-- .gitignore
+|-- Dockerfile
+|-- compose.yaml
+|-- requirements.txt
+|-- README.md
 ```
 
-*The local SQLite database and environment files are excluded from Git.*
+*Local databases, virtual environments, and environment files containing secrets are excluded from Git.*
 
-## âš™ï¸ Installation and Setup
+## ⚙️ Installation and Setup
 
 ### Prerequisites
 
@@ -149,9 +176,6 @@ CircuitSage/
 
 ```bash
 git clone https://github.com/Sharonhoney05/CircuitSage.git
-```
-
-```bash
 cd CircuitSage
 ```
 
@@ -184,11 +208,27 @@ python -m pip install -r requirements.txt
 
 ### 4. Configure environment variables
 
-Create a `.env` file in the project root using `.env.example` as a reference.
+Create your local environment file from the example:
 
-Configure a secure `SECRET_KEY` in your `.env` file.
+```powershell
+Copy-Item .env.example .env
+```
 
-Do not commit your actual `.env` file or expose its secret value.
+Generate a secure secret key:
+
+```powershell
+py -c "import secrets; print(secrets.token_urlsafe(32))"
+```
+
+Copy the generated value into `.env`:
+
+```env
+SECRET_KEY=your_generated_secret_key
+```
+
+Replace the placeholder with your generated key.
+
+**Security note:** Never commit your actual `.env` file or expose your secret key. The `.env` file is excluded through `.gitignore`.
 
 ### 5. Run the application
 
@@ -204,19 +244,18 @@ uvicorn app.main:app --reload
 | API Documentation | http://127.0.0.1:8000/docs |
 | Health Check | http://127.0.0.1:8000/health |
 
-## ðŸ³ Docker Deployment
+## 🐳 Docker Deployment
 
 CircuitSage supports containerized deployment using Docker and Docker Compose.
 
 ### Prerequisites
 
-- Docker Desktop
-- Docker Engine
+- Docker Desktop or Docker Engine
 - Docker Compose
 
 ### 1. Configure environment variables
 
-Ensure your project root contains a configured `.env` file with a valid `SECRET_KEY`.
+Ensure that a configured `.env` file exists in the project root with a valid `SECRET_KEY`.
 
 ### 2. Build the Docker image
 
@@ -244,17 +283,9 @@ docker compose logs -f
 
 ### 6. Access CircuitSage
 
-Open:
-
-http://localhost:8000/
-
-API documentation:
-
-http://localhost:8000/docs
-
-Health check:
-
-http://localhost:8000/health
+- Dashboard: http://localhost:8000/
+- API Documentation: http://localhost:8000/docs
+- Health Check: http://localhost:8000/health
 
 ### 7. Stop the application
 
@@ -262,19 +293,19 @@ http://localhost:8000/health
 docker compose down
 ```
 
-**Persistent Database Storage**
+### Persistent Database Storage
 
-Docker Compose uses a named volume:
+Docker Compose uses a named volume configured in `compose.yaml` to persist the SQLite database.
 
-`circuitsage_circuitsage_data`
+The database is stored inside the container at:
 
-The SQLite database is stored inside the container at:
-
-`/app/data/circuitsage.db`
+```text
+/app/data/circuitsage.db
+```
 
 The named volume preserves application data across container restarts and rebuilds.
 
-To stop the application without deleting the database, use:
+To stop the application without deleting the persistent database, use:
 
 ```bash
 docker compose down
@@ -284,7 +315,7 @@ docker compose down
 
 The local development database and Docker database are separate by default.
 
-## ðŸ”Œ API Endpoints
+## 🔌 API Endpoints
 
 CircuitSage provides nine API endpoints.
 
@@ -304,7 +335,7 @@ Protected endpoints require valid authentication credentials.
 
 Interactive API documentation is available through Swagger UI at `/docs`.
 
-## ðŸ” Supported Troubleshooting Categories
+## 🔍 Supported Troubleshooting Categories
 
 CircuitSage currently supports eight categories:
 
@@ -319,11 +350,44 @@ CircuitSage currently supports eight categories:
 
 The troubleshooting engine identifies possible causes and provides guidance, including relevant electrical safety warnings.
 
-## ðŸ§ª Testing
+## 🛡️ Security Implementation
+
+CircuitSage incorporates the following security mechanisms:
+
+| Security Feature | Implementation |
+|---|---|
+| Password storage | Argon2 password hashing |
+| Authentication | JSON Web Tokens (JWT) |
+| JWT algorithm | HS256 |
+| Access token expiry | 30 minutes |
+| Secret management | Environment variables |
+| Protected endpoints | Bearer token authentication |
+| Data isolation | User-specific question access |
+| Request validation | Pydantic validation |
+
+Passwords are stored as secure hashes rather than plaintext.
+
+Authentication tokens are validated before protected operations are performed.
+
+## 📏 Input Validation
+
+The application applies input validation to important user-provided fields.
+
+| Field | Validation |
+|---|---|
+| Username | 3–50 characters |
+| Password | 8–128 characters |
+| Question | 3–300 characters |
+| Troubleshooting description | 3–100 characters |
+| Question history limit | Default 10, maximum 100 |
+
+These limits help maintain consistent and predictable API input handling.
+
+## 🧪 Automated Testing
 
 CircuitSage uses pytest for automated testing.
 
-Run the test suite:
+Run the complete test suite:
 
 ```bash
 python -m pytest -q
@@ -333,13 +397,19 @@ python -m pytest -q
 
 | Metric | Result |
 |---|---:|
-| Total tests | 30 |
+| Automated tests | 30 |
 | Passed | 30 |
 | Failed | 0 |
 
-The tests cover API functionality, authentication, database operations, error handling, and security.
+The test suite covers:
 
-## ðŸ”„ Continuous Integration
+- API functionality
+- Authentication
+- Database operations
+- Error handling
+- Security mechanisms
+
+## 🔄 Continuous Integration
 
 GitHub Actions is configured to automatically execute the test suite.
 
@@ -354,44 +424,24 @@ The CI workflow:
 
 This helps verify application functionality whenever changes are pushed to the repository.
 
-## ðŸ” Security
+## ⚠️ Current Limitations
 
-CircuitSage incorporates several security measures:
+- **Rule-based troubleshooting:** The troubleshooting engine uses predefined rules and is not an AI-powered diagnostic system.
+- **Access-token authentication:** JWT access tokens expire after 30 minutes; refresh-token functionality is not currently implemented.
+- **SQLite database:** SQLite is suitable for development and small-scale use, but the current configuration is intended for a single-instance deployment.
+- **Rate limiting:** The troubleshooting endpoint does not currently implement rate limiting.
+- **Diagnostic accuracy:** Troubleshooting suggestions are guidance for common problems and do not replace professional electrical inspection.
 
-- Argon2 password hashing.
-- JWT-based authentication.
-- Protected API endpoints.
-- User-specific question access.
-- Input validation.
-- Environment-based secret configuration.
-- Missing or empty secret-key validation.
-- Exclusion of `.env` and local database files from Git.
-- Docker build-context exclusions for sensitive files.
+## 🚀 Future Enhancements
 
-## ðŸ“Œ Project Information
+- Live cloud deployment.
+- Integration of AI-assisted electronics troubleshooting.
+- Rate limiting and additional API protection.
+- Refresh-token authentication.
+- Support for a production-oriented database such as PostgreSQL.
+- Expanded troubleshooting categories and diagnostic capabilities.
 
-| Attribute | Details |
-|---|---|
-| Project Name | CircuitSage |
-| Version | 1.0.0 |
-| Project Type | Full-Stack Web Application |
-| Backend | Python and FastAPI |
-| Database | SQLite |
-| Frontend | HTML, CSS and JavaScript |
-| Testing | pytest |
-| Deployment | Docker and Docker Compose |
-| CI/CD | GitHub Actions |
-| Test Coverage | 30 passing tests |
-
-## ðŸš§ Future Enhancements
-
-- AI-powered electronics troubleshooting.
-- Integration with electronics component databases.
-- More troubleshooting categories.
-- Enhanced diagnostic recommendations.
-- Advanced circuit analysis capabilities.
-
-## ðŸ‘©â€ðŸ’» Author
+## 👩‍💻 Author
 
 **F K Sharon**
 
@@ -404,4 +454,4 @@ Project Repository: [CircuitSage](https://github.com/Sharonhoney05/CircuitSage)
 
 ---
 
-**CircuitSage â€” Making Electronics Troubleshooting Simpler.** âš¡
+**CircuitSage — Making Electronics Troubleshooting Simpler.** ⚡
