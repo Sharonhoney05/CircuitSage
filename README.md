@@ -2,146 +2,82 @@
 
 **Full-Stack Electronics Circuit Troubleshooting Assistant**
 
-CircuitSage is a full-stack web application built using Python, FastAPI, SQLite, and JavaScript. It allows users to register, authenticate, submit electronics-related questions, manage saved questions, and troubleshoot common circuit problems through a rule-based knowledge base.
+CircuitSage is a full-stack web application built using Python, FastAPI, SQLite, and JavaScript. It allows users to register, authenticate, submit electronics-related questions, manage saved questions, and troubleshoot common circuit problems through a rule-based troubleshooting system.
 
-## 📸 Application Screenshots
+## 📸 Screenshots
 
-### 1. User Authentication
-
-Registration and login interface.
+### 1. Authentication
 
 ![CircuitSage Authentication](screenshots/01-authentication.png)
 
-### 2. Dashboard Welcome
+### 2. Dashboard
 
-Personalized welcome screen after successful login.
-
-![CircuitSage Dashboard Welcome](screenshots/02-dashboard-welcome.png)
+![CircuitSage Dashboard](screenshots/02-dashboard-welcome.png)
 
 ### 3. Core Features
 
-Electronics question submission and circuit troubleshooting interface.
-
 ![CircuitSage Core Features](screenshots/03-core-features.png)
 
-### 4. Circuit Troubleshooting
-
-Diagnostic report displaying possible causes, suggested solutions, and electrical safety warnings.
+### 4. Troubleshooting Report
 
 ![CircuitSage Troubleshooting](screenshots/04-troubleshooting-report.png)
 
 ### 5. Question History
 
-Saved electronics questions with edit and delete functionality.
-
 ![CircuitSage Question History](screenshots/05-question-history.png)
 
 ### 6. API Documentation
 
-Interactive REST API documentation powered by FastAPI Swagger UI.
-
 ![CircuitSage API Documentation](screenshots/06-api-documentation.png)
 
-## 📊 Project Overview
+## 📌 Project Overview
 
 | Metric | Value |
 |---|---:|
 | Python version used | 3.12.3 |
-| Direct dependencies | 9 |
+| Packages listed in requirements.txt | 9 |
 | REST API endpoints | 9 |
 | JWT access-token validity | 30 minutes |
+| Supported troubleshooting categories | 8 |
+| Automated tests | 30 |
 
 ## 🚀 Features
 
-### 1. User Authentication
+- **User Registration:** Create an account using a username, email, and password.
+- **User Authentication:** Secure login using username or email.
+- **Password Security:** Passwords are securely hashed using Argon2.
+- **JWT Authentication:** Token-based authentication with a 30-minute expiration.
+- **Question Management:** Submit, view, update, and delete electronics-related questions.
+- **User Data Isolation:** Users can access and manage only their own saved questions.
+- **Question History:** View previous questions with search and pagination.
+- **Circuit Troubleshooting:** Receive rule-based troubleshooting reports for common electronics problems.
+- **Input Validation:** Request validation with defined input length limits.
+- **API Documentation:** Interactive API documentation through FastAPI Swagger UI.
 
-- User registration with username and email validation.
-- Password hashing using Argon2id.
-- Login using username or email.
-- JWT-based authentication using HS256.
-- Access tokens expire after 30 minutes.
-- Protected endpoints require a valid Bearer token.
+## 🏗️ System Architecture
 
-### 2. Electronics Question Management
-
-- Submit and save electronics-related questions.
-- Retrieve user-specific question history.
-- Search questions using keywords.
-- Update existing questions.
-- Delete saved questions.
-- Pagination using `limit` and `skip` parameters.
-- Users can only access their own saved questions.
-
-### 3. Circuit Troubleshooting
-
-Provides rule-based troubleshooting guidance for 8 supported problem categories:
-
-1. LED not glowing
-2. LED glowing dimly
-3. Circuit overheating
-4. LED flickering
-5. Circuit not powering on
-6. Short circuit
-7. Resistor overheating
-8. Motor not rotating
-
-Each troubleshooting response includes:
-
-- Possible causes.
-- Suggested solutions.
-- Electrical safety warnings.
-
-### 4. Frontend Dashboard
-
-- User registration and login interface.
-- Electronics question submission.
-- Circuit troubleshooting interface.
-- Question history display.
-- Search, update, and delete operations.
-- Responsive layout using HTML and CSS.
-- JavaScript integration with FastAPI endpoints.
-
-### 5. Backend and Database
-
-- REST API development using FastAPI.
-- SQLite database integration.
-- SQLAlchemy ORM.
-- Pydantic request validation and response models.
-- Database transaction handling and rollback.
-- Application logging and error handling.
-
-## 🏗️ Architecture
-
-CircuitSage follows a simple client-server architecture:
+CircuitSage follows a layered architecture:
 
 ```text
-Browser (HTML, CSS, JavaScript)
-              |
-              v
-         FastAPI Backend
-              |
-              v
-        SQLAlchemy ORM
-              |
-              v
-         SQLite Database
+        User
+         |
+         v
+  Web Browser
+ (HTML, CSS, JavaScript)
+         |
+         v
+    FastAPI Backend
+         |
+         v
+    SQLAlchemy ORM
+         |
+         v
+    SQLite Database
 ```
 
-The frontend communicates with FastAPI endpoints, while SQLAlchemy manages database operations with SQLite.
+The frontend communicates with the FastAPI backend through REST API requests. SQLAlchemy handles database operations, while SQLite stores user accounts and saved questions.
 
-## 🔐 Security
-
-CircuitSage implements the following security measures:
-
-- **Password security:** Passwords are hashed using Argon2id through `pwdlib`.
-- **Authentication:** JWT access tokens use the HS256 algorithm.
-- **Token expiration:** Access tokens expire after 30 minutes.
-- **User isolation:** Question retrieval, updates, and deletions are restricted to the authenticated user's records.
-- **Secret management:** The JWT secret is loaded from the local `.env` file. Application startup fails if the secret is missing or empty.
-- **Input validation:** Request fields have defined minimum and maximum lengths.
-- **Protected endpoints:** Electronics question management requires valid authentication.
-
-## 🛠️ Technology Stack
+## 🛠️ Technologies Used
 
 | Technology | Version / Purpose |
 |---|---|
@@ -149,13 +85,12 @@ CircuitSage implements the following security measures:
 | FastAPI | 0.165.0 |
 | Uvicorn | 0.55.0 |
 | SQLAlchemy | 2.1.9 |
-| SQLite | Relational database |
-| Pydantic | Request validation and data models |
+| SQLite | Database |
 | HTML5 | Frontend structure |
 | CSS3 | Frontend styling |
-| JavaScript | Frontend functionality and API integration |
-| PyJWT | 2.15.1 |
+| JavaScript | Frontend functionality |
 | pwdlib[argon2] | 0.4.2 |
+| PyJWT | 2.15.1 |
 | email-validator | 2.4.0 |
 | python-dotenv | 1.2.4 |
 | Pytest | 9.2.0 |
@@ -167,16 +102,17 @@ CircuitSage implements the following security measures:
 CircuitSage/
 │
 ├── app/
+│   ├── static/
+│   │   ├── index.html
+│   │   ├── style.css
+│   │   └── script.js
+│   │
+│   ├── __init__.py
 │   ├── main.py
 │   ├── database.py
 │   ├── models.py
 │   ├── security.py
-│   ├── troubleshooting.py
-│   │
-│   └── static/
-│       ├── index.html
-│       ├── script.js
-│       └── style.css
+│   └── troubleshooting.py
 │
 ├── tests/
 │   ├── test_api.py
@@ -199,6 +135,20 @@ CircuitSage/
 └── README.md
 ```
 
+## 🔐 Security Implementation
+
+CircuitSage implements several security measures:
+
+- **Argon2 Password Hashing:** Passwords are hashed using the Argon2 password-hashing algorithm.
+- **JWT Authentication:** JSON Web Tokens are used to authenticate protected API requests.
+- **Token Expiration:** Access tokens expire after 30 minutes.
+- **User Isolation:** Database queries restrict question access to the authenticated user.
+- **Environment Variables:** The JWT secret key is configured through a local `.env` file.
+- **Secret Validation:** The application refuses to start if `SECRET_KEY` is missing or empty.
+- **Input Validation:** Request fields have defined length constraints.
+
+**Important:** Never commit your `.env` file or expose your secret key publicly. The `.env.example` file is provided as a template and contains no actual secret.
+
 ## ⚙️ Installation and Setup
 
 ### 1. Clone the repository
@@ -210,13 +160,21 @@ cd CircuitSage
 
 ### 2. Create a virtual environment
 
-```bash
+**Windows PowerShell:**
+
+```powershell
 py -m venv venv
+```
+
+**macOS / Linux:**
+
+```bash
+python3 -m venv venv
 ```
 
 ### 3. Activate the virtual environment
 
-For Windows PowerShell:
+**Windows PowerShell:**
 
 ```powershell
 .\venv\Scripts\Activate.ps1
@@ -229,24 +187,54 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 .\venv\Scripts\Activate.ps1
 ```
 
-### 4. Install dependencies
+**macOS / Linux:**
 
 ```bash
+source venv/bin/activate
+```
+
+### 4. Install dependencies
+
+**Windows PowerShell:**
+
+```powershell
 py -m pip install -r requirements.txt
+```
+
+**macOS / Linux:**
+
+```bash
+python3 -m pip install -r requirements.txt
 ```
 
 ### 5. Configure environment variables
 
-Create your local `.env` file using the example:
+Create your local `.env` file using the example.
+
+**Windows PowerShell:**
 
 ```powershell
 Copy-Item .env.example .env
 ```
 
-Generate a secure secret key:
+**macOS / Linux:**
+
+```bash
+cp .env.example .env
+```
+
+Generate a secure secret key.
+
+**Windows PowerShell:**
 
 ```powershell
 py -c "import secrets; print(secrets.token_urlsafe(32))"
+```
+
+**macOS / Linux:**
+
+```bash
+python3 -c "import secrets; print(secrets.token_urlsafe(32))"
 ```
 
 Open `.env` and replace the blank value with your generated secret:
@@ -254,8 +242,6 @@ Open `.env` and replace the blank value with your generated secret:
 ```env
 SECRET_KEY=your_generated_secret_key
 ```
-
-**Important:** Never commit your `.env` file or expose your secret key publicly. The `.env.example` file is a template and does not contain an actual secret.
 
 ### 6. Run the application
 
@@ -273,36 +259,45 @@ uvicorn app.main:app --reload
 
 ## 📖 REST API Endpoints
 
-CircuitSage provides 9 API endpoints.
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/` | Serve the frontend dashboard |
+| GET | `/health` | Check application health |
+| POST | `/register` | Register a new user |
+| POST | `/login` | Authenticate a user |
+| POST | `/ask` | Submit an electronics question |
+| GET | `/questions` | Retrieve the authenticated user's questions |
+| PUT | `/questions/{question_id}` | Update a saved question |
+| DELETE | `/questions/{question_id}` | Delete a saved question |
+| POST | `/troubleshoot` | Generate a circuit troubleshooting report |
 
-| Method | Endpoint | Description | Authentication |
-|---|---|---|---|
-| GET | `/` | Serve frontend dashboard | Public |
-| GET | `/health` | Application health check | Public |
-| POST | `/register` | Register a new user | Public |
-| POST | `/login` | Authenticate a user | Public |
-| POST | `/ask` | Submit an electronics question | Required |
-| GET | `/questions` | Retrieve question history | Required |
-| PUT | `/questions/{question_id}` | Update a saved question | Required |
-| DELETE | `/questions/{question_id}` | Delete a saved question | Required |
-| POST | `/troubleshoot` | Troubleshoot a circuit problem | Public |
+Protected endpoints require a valid JWT access token.
 
-### Input Validation Limits
+## 🔧 Supported Troubleshooting Categories
 
-| Input | Minimum | Maximum |
-|---|---:|---:|
-| Username | 3 characters | 50 characters |
-| Password | 8 characters | 128 characters |
-| Electronics question | 3 characters | 300 characters |
-| Troubleshooting problem | 3 characters | 100 characters |
-| Login username/email field | 3 characters | 255 characters |
+CircuitSage currently supports eight common electronics troubleshooting categories:
 
-### Question History Pagination
+1. LED not glowing
+2. LED glowing dimly
+3. Circuit overheating
+4. LED flickering
+5. Circuit not powering on
+6. Short circuit
+7. Resistor overheating
+8. Motor not rotating
 
-- Default `limit`: 10
-- Maximum `limit`: 100
-- Minimum `limit`: 1
-- Default `skip`: 0
+The troubleshooting system provides possible causes, suggested solutions, and safety warnings where applicable.
+
+## 📏 Input Validation and Limits
+
+| Field | Validation |
+|---|---|
+| Username | 3–50 characters |
+| Password | 8–128 characters |
+| Question | 3–300 characters |
+| Troubleshooting problem | 3–100 characters |
+| Question history default limit | 10 |
+| Question history maximum limit | 100 |
 
 ## 🧪 Testing
 
@@ -311,7 +306,7 @@ CircuitSage includes an automated test suite using Pytest and HTTPX.
 Run the tests using:
 
 ```bash
-py -m pytest -q
+python -m pytest -q
 ```
 
 **Latest verified test results:**
@@ -323,26 +318,27 @@ py -m pytest -q
 ## ⚠️ Limitations
 
 - Troubleshooting is rule-based and does not currently use a machine learning or large language model.
-- JWT authentication does not currently support refresh tokens.
-- SQLite is intended for local development and single-instance use rather than large-scale concurrent deployments.
-- The `/troubleshoot` endpoint is public and does not currently implement rate limiting.
+- The application currently uses SQLite as its database.
+- The application is designed as a local development project and has not yet been deployed to a production environment.
+- Rate limiting and production deployment configurations are not currently implemented.
 
 ## 🔮 Future Improvements
 
-- Implement CI/CD automation.
-- Add Docker support.
+- Implement automated testing and CI/CD using GitHub Actions.
+- Containerize the application using Docker.
 - Deploy the application to a cloud platform.
-- Introduce API rate limiting.
-- Explore LLM-assisted electronics troubleshooting.
-- Improve scalability and production deployment support.
+- Introduce rate limiting and additional production security measures.
+- Explore AI-assisted electronics troubleshooting.
+- Improve database scalability and application performance.
 
 ## 👩‍💻 Author
 
 **F K Sharon**
 
-Electronics and Communication Engineering  
-2027 Batch
+Electronics and Communication Engineering
 
-## 🔗 Repository
+GitHub: [Sharonhoney05](https://github.com/Sharonhoney05)
 
-[GitHub – CircuitSage](https://github.com/Sharonhoney05/CircuitSage)
+## 🔗 Project Repository
+
+[View CircuitSage on GitHub](https://github.com/Sharonhoney05/CircuitSage)
