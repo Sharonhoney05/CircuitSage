@@ -7,12 +7,6 @@
 
 [**Live Demo – CircuitSage**](https://circuitsage.onrender.com) | [GitHub Repository](https://github.com/Sharonhoney05/CircuitSage)
 
-CircuitSage is a full-stack web application designed to help users understand and troubleshoot common electronics circuit problems.
-
-## 📄 License
-
-This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
-
 CircuitSage is a full-stack web application designed to help users understand and troubleshoot common electronics circuit problems. Built using Python, FastAPI, SQLAlchemy, and JavaScript, it provides secure user authentication, personalized question management, and rule-based electronics troubleshooting.
 
 The application includes Docker containerization, automated testing with pytest, continuous integration through GitHub Actions, and cloud deployment using Render and Neon PostgreSQL.
@@ -24,6 +18,7 @@ The application includes Docker containerization, automated testing with pytest,
 - Password hashing using Argon2.
 - JWT-based authentication using HS256.
 - Protected API endpoints.
+
 ### Question Management
 - Submit electronics-related questions.
 - View saved question history.
@@ -261,7 +256,6 @@ source venv/bin/activate
 python -m pip install -r requirements.txt
 ```
 
-
 ### 4. Configure environment variables
 
 Create your local environment file from the example.
@@ -302,7 +296,6 @@ Replace the placeholder with your generated key.
 
 **Security note:** Never commit your actual `.env` file or expose your secret key. The `.env` file is excluded through `.gitignore`.
 
-
 #### Environment variables
 
 | Variable | Description | Configuration |
@@ -311,8 +304,6 @@ Replace the placeholder with your generated key.
 | `DATABASE_URL` | Database connection URL. Defaults to local SQLite (`sqlite:///./circuitsage.db`) when not configured. | Optional locally; required for production PostgreSQL |
 
 **Production configuration:** CircuitSage uses Neon PostgreSQL in production through `DATABASE_URL`. Keep database credentials and secret keys private. Configure them through your hosting provider's environment settings rather than committing them to Git.
-
-
 
 ### 5. Run the application
 
