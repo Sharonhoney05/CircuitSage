@@ -2,9 +2,15 @@
 
 ![CI](https://github.com/Sharonhoney05/CircuitSage/actions/workflows/ci.yml/badge.svg)
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 **Full-Stack Electronics Circuit Troubleshooting Assistant**
 
 [**Live Demo – CircuitSage**](https://circuitsage.onrender.com) | [GitHub Repository](https://github.com/Sharonhoney05/CircuitSage)
+
+## 📄 License
+
+This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
 
 CircuitSage is a full-stack web application designed to help users understand and troubleshoot common electronics circuit problems. Built using Python, FastAPI, SQLAlchemy, and JavaScript, it provides secure user authentication, personalized question management, and rule-based electronics troubleshooting.
 
