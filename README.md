@@ -256,18 +256,35 @@ source venv/bin/activate
 python -m pip install -r requirements.txt
 ```
 
+
 ### 4. Configure environment variables
 
-Create your local environment file from the example:
+Create your local environment file from the example.
+
+**Windows (PowerShell):**
 
 ```powershell
 Copy-Item .env.example .env
 ```
 
-Generate a secure secret key:
+**macOS / Linux:**
+
+```bash
+cp .env.example .env
+```
+
+Generate a secure secret key.
+
+**Windows (PowerShell):**
 
 ```powershell
 py -c "import secrets; print(secrets.token_urlsafe(32))"
+```
+
+**macOS / Linux:**
+
+```bash
+python3 -c "import secrets; print(secrets.token_urlsafe(32))"
 ```
 
 Copy the generated value into `.env`:
@@ -279,6 +296,18 @@ SECRET_KEY=your_generated_secret_key
 Replace the placeholder with your generated key.
 
 **Security note:** Never commit your actual `.env` file or expose your secret key. The `.env` file is excluded through `.gitignore`.
+
+
+#### Environment variables
+
+| Variable | Description | Configuration |
+|---|---|---|
+| `SECRET_KEY` | Secret key used to sign and validate JWT access tokens. | Required |
+| `DATABASE_URL` | Database connection URL. Defaults to local SQLite (`sqlite:///./circuitsage.db`) when not configured. | Optional locally; required for production PostgreSQL |
+
+**Production configuration:** CircuitSage uses Neon PostgreSQL in production through `DATABASE_URL`. Keep database credentials and secret keys private. Configure them through your hosting provider's environment settings rather than committing them to Git.
+
+
 
 ### 5. Run the application
 
