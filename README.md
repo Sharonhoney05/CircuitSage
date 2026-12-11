@@ -1,12 +1,14 @@
-# CircuitSage ⚡
+﻿# CircuitSage ⚡
 
 ![CI](https://github.com/Sharonhoney05/CircuitSage/actions/workflows/ci.yml/badge.svg)
 
 **Full-Stack Electronics Circuit Troubleshooting Assistant**
 
-CircuitSage is a full-stack web application designed to help users understand and troubleshoot common electronics circuit problems. Built using Python, FastAPI, SQLite, SQLAlchemy, and JavaScript, it provides secure user authentication, personalized question management, and rule-based electronics troubleshooting.
+[**Live Demo – CircuitSage**](https://circuitsage.onrender.com) | [GitHub Repository](https://github.com/Sharonhoney05/CircuitSage)
 
-The application includes Docker containerization, automated testing with pytest, and continuous integration through GitHub Actions.
+CircuitSage is a full-stack web application designed to help users understand and troubleshoot common electronics circuit problems. Built using Python, FastAPI, SQLAlchemy, and JavaScript, it provides secure user authentication, personalized question management, and rule-based electronics troubleshooting.
+
+The application includes Docker containerization, automated testing with pytest, continuous integration through GitHub Actions, and cloud deployment using Render and Neon PostgreSQL.
 
 ## 🚀 Features
 
@@ -41,7 +43,7 @@ The application includes Docker containerization, automated testing with pytest,
 ### Docker Containerization
 - Docker-based application deployment.
 - Docker Compose configuration.
-- Persistent SQLite database storage using a named volume.
+- Persistent SQLite database storage using a named volume for local Docker usage.
 - Configurable database location.
 - Environment-based secret configuration.
 
@@ -49,6 +51,13 @@ The application includes Docker containerization, automated testing with pytest,
 - Automated test suite using pytest.
 - GitHub Actions CI workflow.
 - Automated test execution on pushes and pull requests.
+- 30 automated tests passing.
+
+### Cloud Deployment
+- Application deployed using Render.
+- Neon PostgreSQL used as the production database.
+- Environment-based database and secret configuration.
+- Publicly accessible application dashboard.
 
 ## 🛠️ Technology Stack
 
@@ -56,7 +65,8 @@ The application includes Docker containerization, automated testing with pytest,
 |---|---|
 | Python 3.12 | Backend programming |
 | FastAPI | REST API framework |
-| SQLite | Database |
+| PostgreSQL (Neon) | Production database |
+| SQLite | Local development database |
 | SQLAlchemy | ORM and database operations |
 | HTML5 | Frontend structure |
 | CSS3 | Frontend styling |
@@ -68,11 +78,14 @@ The application includes Docker containerization, automated testing with pytest,
 | Git & GitHub | Version control |
 | GitHub Actions | Continuous integration |
 | Docker | Application containerization |
-| Docker Compose | Container orchestration |
+| Docker Compose | Local container orchestration |
+| Render | Cloud application hosting |
 
 ## 🏗️ System Architecture
 
 CircuitSage follows a layered architecture in which the frontend communicates with the FastAPI backend, which uses SQLAlchemy for database operations.
+
+### Application Architecture
 
 ```text
        User
@@ -82,19 +95,56 @@ CircuitSage follows a layered architecture in which the frontend communicates wi
   (HTML, CSS, JS)
         |
         v
-    FastAPI
+     FastAPI
   (REST API Layer)
         |
         v
    SQLAlchemy
-   (ORM Layer)
+    (ORM Layer)
         |
         v
-     SQLite
-    (Database)
+     Database
+ (SQLite / PostgreSQL)
+```
+
+### Cloud Deployment Architecture
+
+```text
+       User
+        |
+        v
+   Web Browser
+        |
+        v
+      Render
+ (FastAPI Application)
+        |
+        v
+   SQLAlchemy
+        |
+        v
+ Neon PostgreSQL
+ (Production Database)
 ```
 
 The backend handles authentication, request validation, question management, and troubleshooting operations.
+
+## 🌐 Live Deployment
+
+CircuitSage is deployed and publicly accessible.
+
+| Component | Service |
+|---|---|
+| Application hosting | Render |
+| Production database | Neon PostgreSQL |
+| Containerization | Docker |
+| Source code | GitHub |
+
+**Live Application:** https://circuitsage.onrender.com
+
+The deployed application supports user registration, login, question submission, saved question management, and circuit troubleshooting.
+
+**Note:** The Render free instance may spin down after inactivity. The first request after an idle period may take approximately 50 seconds or longer to respond.
 
 ## 📸 Application Screenshots
 
@@ -313,7 +363,7 @@ docker compose down
 
 **Important:** Avoid `docker compose down -v` unless you intentionally want to delete the persistent database volume.
 
-The local development database and Docker database are separate by default.
+The local development database, Docker database, and production PostgreSQL database are separate environments.
 
 ## 🔌 API Endpoints
 
@@ -428,24 +478,24 @@ This helps verify application functionality whenever changes are pushed to the r
 
 - **Rule-based troubleshooting:** The troubleshooting engine uses predefined rules and is not an AI-powered diagnostic system.
 - **Access-token authentication:** JWT access tokens expire after 30 minutes; refresh-token functionality is not currently implemented.
-- **SQLite database:** SQLite is suitable for development and small-scale use, but the current configuration is intended for a single-instance deployment.
+- **Free hosting:** The Render free instance may spin down after inactivity, causing delayed initial responses.
 - **Rate limiting:** The troubleshooting endpoint does not currently implement rate limiting.
 - **Diagnostic accuracy:** Troubleshooting suggestions are guidance for common problems and do not replace professional electrical inspection.
 
 ## 🚀 Future Enhancements
 
-- Live cloud deployment.
 - Integration of AI-assisted electronics troubleshooting.
 - Rate limiting and additional API protection.
 - Refresh-token authentication.
-- Support for a production-oriented database such as PostgreSQL.
 - Expanded troubleshooting categories and diagnostic capabilities.
+- Enhanced monitoring and application performance.
 
 ## 👩‍💻 Author
 
 **F K Sharon**
 
 Electronics and Communication Engineering
+
 BITM Ballari | 2027 Batch
 
 GitHub: [Sharonhoney05](https://github.com/Sharonhoney05)
