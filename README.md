@@ -1,12 +1,13 @@
 ﻿# CircuitSage ⚡
 
 ![CI](https://github.com/Sharonhoney05/CircuitSage/actions/workflows/ci.yml/badge.svg)
-
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 **Full-Stack Electronics Circuit Troubleshooting Assistant**
 
 [**Live Demo – CircuitSage**](https://circuitsage.onrender.com) | [GitHub Repository](https://github.com/Sharonhoney05/CircuitSage)
+
+CircuitSage is a full-stack web application designed to help users understand and troubleshoot common electronics circuit problems.
 
 ## 📄 License
 
@@ -23,8 +24,6 @@ The application includes Docker containerization, automated testing with pytest,
 - Password hashing using Argon2.
 - JWT-based authentication using HS256.
 - Protected API endpoints.
-- User-specific question access and data isolation.
-
 ### Question Management
 - Submit electronics-related questions.
 - View saved question history.
@@ -524,6 +523,10 @@ This helps verify application functionality whenever changes are pushed to the r
 - Refresh-token authentication.
 - Expanded troubleshooting categories and diagnostic capabilities.
 - Enhanced monitoring and application performance.
+
+## 📄 License
+
+This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
 
 ## 👩‍💻 Author
 
